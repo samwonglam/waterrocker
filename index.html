@@ -3,292 +3,438 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>太空連線：水火箭工程顧問 黎家盈</title>
+  <title>天宮太空連線：水火箭工程顧問 黎家盈</title>
+  <meta name="description" content="香港小學五年級科學科水火箭工程顧問黎家盈即時太空對話與設計圖檢核平台" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
-    body {
-      font-family: 'Noto Sans TC', sans-serif;
-      background: radial-gradient(circle at top, #0f172a 0%, #020617 100%);
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    :root {
+      --space-deep: #030712;
+      --space-horizon: #081428;
+      --panel-bg: rgba(9, 17, 34, 0.78);
+      --panel-border: rgba(148, 197, 255, 0.2);
     }
-    .star-bg {
-      background-image:
-        radial-gradient(1.5px 1.5px at 20px 30px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(1.5px 1.5px at 90px 80px, #bae6fd, rgba(0,0,0,0)),
-        radial-gradient(1px 1px at 160px 40px, #e0f2fe, rgba(0,0,0,0)),
-        radial-gradient(2px 2px at 230px 110px, #ffffff, rgba(0,0,0,0)),
-        radial-gradient(1px 1px at 310px 60px, #93c5fd, rgba(0,0,0,0));
-      background-repeat: repeat;
-      background-size: 360px 160px;
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(ellipse at 70% 110%, #0d2545 0%, #061022 45%, #020611 100%);
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 航天舷窗玻璃面板 */
+    .orbital-panel {
+      background: linear-gradient(165deg, rgba(13, 24, 46, 0.84) 0%, rgba(6, 13, 28, 0.88) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 197, 255, 0.22);
+      box-shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* 黎家盈半身像柔和漂浮動畫 */
+    @keyframes float-astronaut {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-astronaut {
+      animation: float-astronaut 4.6s ease-in-out infinite;
+    }
+
+    /* 通訊狀態燈 */
+    @keyframes pulse-live {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
     }
     .pulse-dot {
-      animation: pulse-green 1.8s infinite;
+      animation: pulse-live 2s infinite;
     }
-    @keyframes pulse-green {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-    }
-    .pulse-mic {
-      animation: pulse-ring 1.2s infinite;
-    }
+
+    /* 麥克風錄音波紋 */
     @keyframes pulse-ring {
       0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
       70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
       100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
+    .pulse-mic {
+      animation: pulse-ring 1.2s infinite;
+    }
+
+    /* 太空訊號等待音波 */
+    @keyframes signal-wave {
+      0%, 100% { transform: scaleY(0.45); opacity: 0.45; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    .signal-bar {
+      animation: signal-wave 1s ease-in-out infinite;
+    }
+    .signal-bar:nth-child(2) { animation-delay: 0.18s; }
+    .signal-bar:nth-child(3) { animation-delay: 0.36s; }
+    .signal-bar:nth-child(4) { animation-delay: 0.54s; }
+
+    /* 自訂捲軸（低調航天風） */
+    .space-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .space-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.35);
+    }
+    .space-scroll::-webkit-scrollbar-thumb {
+      background: rgba(125, 211, 252, 0.28);
+      border-radius: 999px;
+    }
+    .space-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(125, 211, 252, 0.5);
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-slate-100 star-bg">
+<body class="min-h-screen flex flex-col relative selection:bg-sky-400/30">
 
-  <!-- ================= 畫面 0：入口角色選擇（老師介面 / 學生介面） ================= -->
-  <section id="roleView" class="flex-1 flex items-center justify-center p-4">
-    <div class="bg-slate-900/90 backdrop-blur border border-sky-500/30 rounded-3xl shadow-2xl p-6 md:p-10 max-w-lg w-full text-center space-y-6">
-      <div class="space-y-2">
-        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-sky-500 to-indigo-700 flex items-center justify-center text-4xl shadow-lg border-2 border-sky-300/60">
-          👩‍🚀
-        </div>
-        <div class="inline-flex items-center gap-2 bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
-          天宮空間站訊號已連線
-        </div>
-        <h1 class="text-2xl md:text-3xl font-bold text-white tracking-wide">黎家盈・水火箭工程顧問</h1>
-        <p class="text-sm text-slate-300">香港小學五年級科學科｜太空即時連線系統</p>
-      </div>
+  <!-- Three.js 3D 天宮軌道地球與星海畫布 -->
+  <canvas id="spaceCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-        <button onclick="openStudentLogin()"
-          class="group bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-white rounded-2xl p-6 shadow-lg border border-sky-400/40 transition flex flex-col items-center gap-2">
-          <span class="text-4xl group-hover:scale-110 transition">🚀</span>
-          <span class="text-lg font-bold">學生介面</span>
-          <span class="text-xs text-sky-100">與太空人黎家盈對話</span>
-        </button>
+  <!-- 主介面容器（置於 3D 背景之上） -->
+  <div class="relative z-10 min-h-screen flex flex-col">
 
-        <button onclick="openTeacherModal()"
-          class="group bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-white rounded-2xl p-6 shadow-lg border border-slate-600 transition flex flex-col items-center gap-2">
-          <span class="text-4xl group-hover:scale-110 transition">👩‍🏫</span>
-          <span class="text-lg font-bold">教師介面</span>
-          <span class="text-xs text-slate-300">查閱學生對話與紀錄</span>
-        </button>
-      </div>
-    </div>
-  </section>
+    <!-- ================= 畫面 0：入口角色選擇（太空站舷窗主頁） ================= -->
+    <section id="roleView" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+      <div class="orbital-panel rounded-3xl p-6 sm:p-9 max-w-2xl w-full space-y-6">
 
-  <!-- ================= 畫面 1：學生登入介面（班別 + 學號） ================= -->
-  <section id="studentLoginView" class="hidden flex-1 flex items-center justify-center p-4">
-    <div class="bg-slate-900/90 backdrop-blur border border-sky-500/30 rounded-3xl shadow-2xl p-6 md:p-8 max-w-md w-full space-y-5">
-      <div class="text-center">
-        <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-3xl mb-3">
-          🛰️
-        </div>
-        <h2 class="text-xl font-bold text-white">太空通訊登記</h2>
-        <p class="text-xs text-slate-300 mt-1">請選擇你的班別和學號，連線至太空人黎家盈</p>
-      </div>
-
-      <div class="space-y-4">
-        <div>
-          <label class="block text-sm font-bold text-sky-200 mb-1">班別</label>
-          <select id="classSelect" class="w-full rounded-xl bg-slate-800 border-2 border-slate-600 text-white px-4 py-3 text-base font-medium focus:border-sky-400 focus:outline-none">
-            <option value="">-- 請選擇班別 --</option>
-            <option value="5A">5A 班</option>
-            <option value="5B">5B 班</option>
-            <option value="5C">5C 班</option>
-            <option value="5D">5D 班</option>
-            <option value="5E">5E 班</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-sm font-bold text-sky-200 mb-1">學號</label>
-          <select id="studentIdSelect" class="w-full rounded-xl bg-slate-800 border-2 border-slate-600 text-white px-4 py-3 text-base font-medium focus:border-sky-400 focus:outline-none">
-            <option value="">-- 請選擇學號 --</option>
-          </select>
-        </div>
-
-        <button onclick="startStudentChat()"
-          class="w-full bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-bold text-base py-3.5 rounded-xl shadow-lg transition">
-          開始與黎家盈通話 🚀
-        </button>
-
-        <button onclick="backToRoleView()"
-          class="w-full text-xs text-slate-400 hover:text-white py-1.5 transition">
-          ← 返回選擇身分
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 畫面 2：學生極簡太空對話介面 ================= -->
-  <section id="studentChatView" class="hidden flex-1 flex flex-col max-w-3xl w-full mx-auto p-2 sm:p-4 h-screen">
-    <div class="flex-1 flex flex-col bg-slate-900/90 backdrop-blur border border-sky-500/30 rounded-3xl shadow-2xl overflow-hidden">
-
-      <!-- 頂部太空站通訊狀態列 -->
-      <header class="bg-slate-950/80 border-b border-slate-700/80 px-4 py-3 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <div class="relative">
-            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-sky-500 to-indigo-700 flex items-center justify-center text-2xl border border-sky-300/60">
-              👩‍🚀
-            </div>
-            <span class="w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-950 absolute bottom-0 right-0 pulse-dot"></span>
+        <!-- 頂部軌道遙測狀態條 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700/60 text-xs">
+          <div class="flex items-center gap-2 text-emerald-300 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+            <span>天宮空間站即時通訊中</span>
           </div>
+          <span class="font-mono-tech text-[11px] text-sky-300/80 tracking-wider">ORBIT ALT 400 KM · HK-STATION</span>
+        </div>
+
+        <!-- 主視覺：黎家盈半身像 + 任務簡介 -->
+        <div class="flex flex-col sm:flex-row items-center gap-6">
+          <div class="relative shrink-0">
+            <!-- 柔和舷窗光圈 -->
+            <div class="w-40 h-44 sm:w-44 sm:h-48 rounded-2xl bg-gradient-to-b from-sky-900/45 via-slate-900/60 to-slate-950/90 border border-sky-300/25 overflow-hidden flex items-end justify-center shadow-inner relative">
+              <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(56,189,248,0.22),transparent_68%)]"></div>
+              <img src="./lai-avatar.png" alt="香港預備太空人 黎家盈"
+                class="relative z-10 h-[94%] w-auto object-contain float-astronaut drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)]" />
+            </div>
+          </div>
+
+          <div class="text-center sm:text-left space-y-2.5 flex-1">
+            <p class="text-xs font-bold tracking-widest text-sky-300 uppercase">香港小學五年級科學科</p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-wide leading-snug">
+              水火箭工程顧問：黎家盈
+            </h1>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              歡迎來到太空連線室！你可以向我發送水火箭設計圖檢查 4 項設計標準、討論試飛改良方法，或探索天宮空間站與太空科學。
+            </p>
+          </div>
+        </div>
+
+        <!-- 角色選擇按鈕 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+          <button onclick="openStudentLogin()"
+            class="group bg-sky-600/90 hover:bg-sky-500 active:scale-[0.99] text-white rounded-2xl p-5 shadow-lg border border-sky-300/35 transition flex items-center gap-4 text-left">
+            <div class="w-12 h-12 rounded-xl bg-white/15 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition">
+              🚀
+            </div>
+            <div>
+              <div class="text-lg font-bold leading-tight">學生介面</div>
+              <div class="text-xs text-sky-100/90 mt-1">登入班別學號，與黎家盈通話</div>
+            </div>
+          </button>
+
+          <button onclick="openTeacherModal()"
+            class="group bg-slate-800/80 hover:bg-slate-700/90 active:scale-[0.99] text-white rounded-2xl p-5 shadow-lg border border-slate-600/70 transition flex items-center gap-4 text-left">
+            <div class="w-12 h-12 rounded-xl bg-slate-700/80 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition">
+              👩‍🏫
+            </div>
+            <div>
+              <div class="text-lg font-bold leading-tight">教師介面</div>
+              <div class="text-xs text-slate-300 mt-1">按班別查閱學生對話與設計圖</div>
+            </div>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= 畫面 1：學生登入介面（班別 + 學號） ================= -->
+    <section id="studentLoginView" class="hidden flex-1 flex items-center justify-center p-4">
+      <div class="orbital-panel rounded-3xl p-6 sm:p-8 max-w-md w-full space-y-5">
+        <div class="text-center">
+          <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-b from-sky-800/60 to-slate-900 border-2 border-sky-300/40 overflow-hidden shadow-lg mb-3">
+            <img src="./lai-avatar.png" alt="黎家盈頭像" class="w-full h-full object-cover object-top" />
+          </div>
+          <h2 class="text-xl font-bold text-white">太空通訊登記</h2>
+          <p class="text-xs text-slate-300 mt-1">選擇你的班別與學號，立即接通黎家盈</p>
+        </div>
+
+        <div class="space-y-4">
           <div>
-            <h2 class="text-base font-bold text-white leading-tight">黎家盈（太空連線中）</h2>
-            <p class="text-xs text-sky-300">香港預備太空人｜水火箭工程顧問</p>
+            <label for="classSelect" class="block text-sm font-bold text-sky-200 mb-1.5">班別</label>
+            <select id="classSelect" class="w-full rounded-xl bg-slate-900/90 border border-slate-600 text-white px-4 py-3 text-base font-medium focus:border-sky-400 focus:outline-none">
+              <option value="">-- 請選擇班別 --</option>
+              <option value="5A">5A 班</option>
+              <option value="5B">5B 班</option>
+              <option value="5C">5C 班</option>
+              <option value="5D">5D 班</option>
+              <option value="5E">5E 班</option>
+            </select>
           </div>
-        </div>
 
-        <div class="flex items-center gap-2">
-          <span id="studentBadge" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold px-3 py-1 rounded-full"></span>
-          <button onclick="logoutStudent()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-600 transition">
-            離開
+          <div>
+            <label for="studentIdSelect" class="block text-sm font-bold text-sky-200 mb-1.5">學號</label>
+            <select id="studentIdSelect" class="w-full rounded-xl bg-slate-900/90 border border-slate-600 text-white px-4 py-3 text-base font-medium focus:border-sky-400 focus:outline-none">
+              <option value="">-- 請選擇學號 --</option>
+            </select>
+          </div>
+
+          <button onclick="startStudentChat()"
+            class="w-full bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-bold text-base py-3.5 rounded-xl shadow-lg border border-sky-400/30 transition">
+            開始與黎家盈通話 🚀
+          </button>
+
+          <button onclick="backToRoleView()"
+            class="w-full text-xs text-slate-400 hover:text-white py-1.5 transition">
+            ← 返回選擇身分
           </button>
         </div>
-      </header>
-
-      <!-- 對話訊息區 -->
-      <div id="chatContainer" class="flex-1 p-4 space-y-4 overflow-y-auto bg-slate-950/30">
-        <!-- 對話氣泡由 JS 動態注入 -->
       </div>
+    </section>
 
-      <!-- 底部極簡輸入區 -->
-      <div class="bg-slate-900 border-t border-slate-700/80 p-3 space-y-2">
-        <!-- 待傳送設計圖預覽列 -->
-        <div id="photoPreviewBar" class="hidden flex items-center justify-between gap-3 bg-indigo-950/80 border border-indigo-500/40 rounded-xl p-2">
-          <div class="flex items-center gap-2.5">
-            <img id="photoPreviewImg" src="" alt="設計圖預覽" class="h-12 w-16 object-cover rounded-lg border border-indigo-400 bg-white" />
-            <div class="text-xs">
-              <p class="font-bold text-indigo-200">📸 已附上水火箭設計圖</p>
-              <p class="text-indigo-300/80">按發送給黎家盈檢查 4 項設計標準</p>
+    <!-- ================= 畫面 2：學生太空對話介面 ================= -->
+    <section id="studentChatView" class="hidden flex-1 flex flex-col max-w-4xl w-full mx-auto p-2 sm:p-4 h-screen max-h-[100dvh]">
+      <div class="flex-1 flex flex-col orbital-panel rounded-3xl overflow-hidden">
+
+        <!-- 頂部太空站通訊狀態列 -->
+        <header class="bg-slate-950/75 border-b border-slate-700/70 px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="relative shrink-0">
+              <div class="w-12 h-12 rounded-full bg-gradient-to-b from-sky-800/70 to-slate-950 border-2 border-sky-300/50 overflow-hidden shadow">
+                <img src="./lai-avatar.png" alt="黎家盈" class="w-full h-full object-cover object-top" />
+              </div>
+              <span class="w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-950 absolute bottom-0 right-0 pulse-dot"></span>
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-sm sm:text-base font-bold text-white leading-tight truncate">黎家盈（太空連線中）</h2>
+              <p id="studentSubTitle" class="text-[11px] sm:text-xs text-sky-300/90 truncate">香港預備太空人｜水火箭工程顧問</p>
             </div>
           </div>
-          <button type="button" onclick="clearPendingPhoto()" class="text-xs bg-slate-800 hover:bg-rose-600 text-slate-200 px-2.5 py-1.5 rounded-lg transition">
-            ✕ 移除
-          </button>
+
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button id="autoTtsBtn" type="button" onclick="toggleAutoTts()" title="切換收到回覆時自動以廣東話朗讀"
+              class="text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-600/80 transition font-medium">
+              🔇 自動朗讀：關
+            </button>
+            <span id="studentBadge" class="hidden sm:inline-block bg-sky-500/20 border border-sky-400/35 text-sky-200 text-xs font-bold px-2.5 py-1 rounded-lg"></span>
+            <button onclick="logoutStudent()" class="text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-300 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-600/80 transition">
+              離開
+            </button>
+          </div>
+        </header>
+
+        <!-- 對話訊息區 -->
+        <div id="chatContainer" class="flex-1 p-3 sm:p-5 space-y-4 overflow-y-auto space-scroll bg-slate-950/25">
+          <!-- 對話氣泡由 JS 動態注入 -->
         </div>
 
-        <input id="chatPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleChatPhotoSelected(event)" />
+        <!-- 底部互動與快速提問區 -->
+        <div class="bg-slate-950/80 border-t border-slate-700/75 p-2.5 sm:p-3.5 space-y-2.5">
 
-        <div class="flex items-end gap-2">
-          <button id="photoBtn" type="button" onclick="document.getElementById('chatPhotoInput').click()" title="上傳設計圖"
-            class="shrink-0 bg-slate-800 hover:bg-indigo-600 text-sky-200 hover:text-white border border-slate-600 rounded-xl px-3 py-3 flex flex-col items-center justify-center transition">
-            <span class="text-lg leading-none">📷</span>
-            <span class="text-[10px] font-bold mt-1">設計圖</span>
-          </button>
+          <!-- 待傳送設計圖預覽 + 上傳前 4 項自檢提示 -->
+          <div id="photoPreviewBar" class="hidden bg-slate-900/95 border border-sky-400/35 rounded-2xl p-2.5 sm:p-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex items-start gap-3">
+                <div class="relative shrink-0 cursor-pointer group" onclick="openLightbox('待發送的水火箭設計圖預覽', document.getElementById('photoPreviewImg').src)">
+                  <img id="photoPreviewImg" src="" alt="設計圖預覽" class="h-16 w-20 object-cover rounded-xl border border-sky-400/50 bg-white group-hover:opacity-90 transition" />
+                  <span class="absolute bottom-1 right-1 bg-slate-950/80 text-[10px] text-white px-1.5 py-0.5 rounded">🔍</span>
+                </div>
+                <div class="text-xs space-y-1">
+                  <p class="font-bold text-sky-200">📸 已附上設計圖（發送前請先自我檢查 4 項標準）：</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] text-slate-300">
+                    <span>① 形狀、結構與連接方法</span>
+                    <span>② 物料名稱與擺放位置</span>
+                    <span>③ 尺寸與長度單位 (cm/mm)</span>
+                    <span>④ 運作或受力方向箭咀</span>
+                  </div>
+                </div>
+              </div>
+              <button type="button" onclick="clearPendingPhoto()" class="self-end sm:self-center shrink-0 text-xs bg-slate-800 hover:bg-rose-600 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-600 transition">
+                ✕ 移除相片
+              </button>
+            </div>
+          </div>
 
-          <button id="micBtn" type="button" onclick="toggleSpeech()" title="廣東話語音輸入"
-            class="shrink-0 bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-600 rounded-xl px-3 py-3 flex flex-col items-center justify-center transition">
-            <span class="text-lg leading-none">🎤</span>
-            <span id="micLabel" class="text-[10px] font-bold mt-1">語音</span>
-          </button>
+          <!-- 快速提問捷徑按鈕列 -->
+          <div class="flex items-center gap-2 overflow-x-auto space-scroll pb-0.5">
+            <span class="text-[11px] font-bold text-slate-400 shrink-0">快速提問：</span>
+            <button type="button" data-quick-btn="true" onclick="fillRocketTestTemplate()"
+              class="shrink-0 text-xs bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-400/35 px-3 py-1.5 rounded-full transition font-medium">
+              🧪 填入「水火箭試飛改良」範本
+            </button>
+            <button type="button" data-quick-btn="true" onclick="sendQuickQuestion('設計圖要包含邊 4 項標準？')"
+              class="shrink-0 text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/80 px-3 py-1.5 rounded-full transition font-medium">
+              📐 設計圖要包含邊 4 項標準？
+            </button>
+            <button type="button" data-quick-btn="true" onclick="sendQuickQuestion('黎家盈你喺太空站同天韻相機做咩任務？')"
+              class="shrink-0 text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/80 px-3 py-1.5 rounded-full transition font-medium">
+              🛰️ 太空站與天韻相機任務
+            </button>
+          </div>
 
-          <textarea id="userInput" rows="2"
-            placeholder="向太空人黎家盈發問（水火箭設計、改良或太空問題），或按左方上傳設計圖..."
-            class="flex-1 rounded-xl bg-slate-800 border border-slate-600 text-white placeholder-slate-400 px-3.5 py-2.5 text-sm md:text-base focus:border-sky-400 focus:outline-none resize-none"
-            onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendMessage();}"></textarea>
+          <!-- 填寫範本小提示（點擊試飛改良範本後顯示） -->
+          <div id="templateHintBar" class="hidden flex items-center justify-between gap-2 bg-amber-500/15 border border-amber-400/35 text-amber-200 text-xs px-3 py-1.5 rounded-xl">
+            <span>💡 已填入範本！請將「＿＿＿＿」改為你們的測試數字，並保留出現的問題後按「發送」。</span>
+            <button type="button" onclick="document.getElementById('templateHintBar').classList.add('hidden')" class="text-amber-300 hover:text-white font-bold shrink-0">✕</button>
+          </div>
 
-          <button id="sendBtn" onclick="sendMessage()"
-            class="shrink-0 bg-sky-600 hover:bg-sky-500 disabled:bg-slate-700 disabled:text-slate-400 text-white font-bold px-5 py-4 rounded-xl shadow transition text-sm">
-            發送 ➔
-          </button>
+          <!-- 隱藏的雙規格檔案輸入：拍照 vs 相簿 -->
+          <input id="chatCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleChatPhotoSelected(event)" />
+          <input id="chatGalleryInput" type="file" accept="image/*" class="hidden" onchange="handleChatPhotoSelected(event)" />
+
+          <div class="flex items-end gap-1.5 sm:gap-2">
+            <!-- 影相按鈕 -->
+            <button id="cameraBtn" type="button" onclick="document.getElementById('chatCameraInput').click()" title="立即拍攝設計圖"
+              class="shrink-0 bg-slate-800/95 hover:bg-sky-700 disabled:opacity-50 text-sky-200 hover:text-white border border-slate-600 rounded-xl px-2.5 sm:px-3 py-2.5 flex flex-col items-center justify-center transition">
+              <span class="text-base sm:text-lg leading-none">📸</span>
+              <span class="text-[10px] font-bold mt-1">影相</span>
+            </button>
+
+            <!-- 相簿按鈕 -->
+            <button id="galleryBtn" type="button" onclick="document.getElementById('chatGalleryInput').click()" title="從相簿選擇設計圖"
+              class="shrink-0 bg-slate-800/95 hover:bg-sky-700 disabled:opacity-50 text-sky-200 hover:text-white border border-slate-600 rounded-xl px-2.5 sm:px-3 py-2.5 flex flex-col items-center justify-center transition">
+              <span class="text-base sm:text-lg leading-none">🖼️</span>
+              <span class="text-[10px] font-bold mt-1">相簿</span>
+            </button>
+
+            <!-- 廣東話語音輸入 -->
+            <button id="micBtn" type="button" onclick="toggleSpeech()" title="廣東話語音輸入"
+              class="shrink-0 bg-slate-800/95 hover:bg-rose-600 disabled:opacity-50 text-slate-200 hover:text-white border border-slate-600 rounded-xl px-2.5 sm:px-3 py-2.5 flex flex-col items-center justify-center transition">
+              <span class="text-base sm:text-lg leading-none">🎤</span>
+              <span id="micLabel" class="text-[10px] font-bold mt-1">語音</span>
+            </button>
+
+            <!-- 文字輸入欄 -->
+            <textarea id="userInput" rows="2"
+              placeholder="向黎家盈發問，或點上方「快速提問」、左方上傳設計圖..."
+              oninput="autoResizeTextarea(this)"
+              class="flex-1 rounded-xl bg-slate-900/95 border border-slate-600 text-white placeholder-slate-400 px-3 py-2.5 text-sm sm:text-base focus:border-sky-400 focus:outline-none resize-none max-h-40 space-scroll"
+              onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendMessage();}"></textarea>
+
+            <!-- 發送按鈕 -->
+            <button id="sendBtn" onclick="sendMessage()"
+              class="shrink-0 bg-sky-600 hover:bg-sky-500 disabled:bg-slate-700 disabled:text-slate-400 text-white font-bold px-3.5 sm:px-5 py-3.5 rounded-xl shadow transition text-sm">
+              發送 ➔
+            </button>
+          </div>
         </div>
+
       </div>
+    </section>
 
-    </div>
-  </section>
+    <!-- ================= 畫面 3：教師紀錄介面 ================= -->
+    <section id="teacherView" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 md:p-5 flex flex-col">
+      <div class="flex-1 flex flex-col bg-white/95 backdrop-blur-md text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-4 md:p-6">
 
-  <!-- ================= 畫面 3：教師紀錄介面 ================= -->
-  <section id="teacherView" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 md:p-5 flex flex-col">
-    <div class="flex-1 flex flex-col bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-4 md:p-6">
+        <!-- 頂部標題與控制按鈕 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800 flex flex-wrap items-center gap-2">
+              <span>👩‍🏫 教師後台：學生與黎家盈對話紀錄</span>
+              <span id="syncStatusBadge" class="text-xs font-medium bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">尚未載入</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">所有學生對話與設計圖紀錄自動同步至 Google Sheet</p>
+          </div>
 
-      <!-- 頂部標題與控制按鈕 -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-        <div>
-          <h2 class="text-xl font-bold text-slate-800 flex flex-wrap items-center gap-2">
-            <span>👩‍🏫 教師後台：學生與黎家盈對話紀錄</span>
-            <span id="syncStatusBadge" class="text-xs font-medium bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">尚未載入</span>
-          </h2>
-          <p class="text-xs text-slate-500 mt-0.5">所有學生對話與設計圖紀錄自動同步至 Google Sheet</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="autoRefreshBtn" onclick="toggleAutoRefresh()"
+              class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg font-bold transition">
+              ⏱️ 自動刷新：關
+            </button>
+            <button onclick="openGasConfigModal()"
+              class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg font-medium">
+              ⚙️ 設定 GAS 網址
+            </button>
+            <button onclick="fetchTeacherRecords()"
+              class="text-xs bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-lg font-bold shadow-sm">
+              🔄 刷新紀錄
+            </button>
+            <a href="https://docs.google.com/spreadsheets/d/1lhwuZ5N8j4e0a0kgGOCd2KQnWwl_3C9yorUtw50mQbE/edit?usp=sharing"
+               target="_blank"
+               class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg font-bold shadow-sm">
+              📊 開啟 Google Sheet ↗
+            </a>
+            <button onclick="backToRoleView()"
+              class="text-xs bg-slate-700 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg font-bold">
+              返回首頁
+            </button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="autoRefreshBtn" onclick="toggleAutoRefresh()"
-            class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg font-bold transition">
-            ⏱️ 自動刷新：關
-          </button>
-          <button onclick="openGasConfigModal()"
-            class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg font-medium">
-            ⚙️ 設定 GAS 網址
-          </button>
-          <button onclick="fetchTeacherRecords()"
-            class="text-xs bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-lg font-bold shadow-sm">
-            🔄 刷新紀錄
-          </button>
-          <a href="https://docs.google.com/spreadsheets/d/1lhwuZ5N8j4e0a0kgGOCd2KQnWwl_3C9yorUtw50mQbE/edit?usp=sharing"
-             target="_blank"
-             class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg font-bold shadow-sm">
-            📊 開啟 Google Sheet ↗
-          </a>
-          <button onclick="backToRoleView()"
-            class="text-xs bg-slate-700 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg font-bold">
-            返回首頁
-          </button>
+        <!-- 統計卡片 -->
+        <div class="grid grid-cols-3 gap-3 my-4">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+            <p class="text-xs font-bold text-sky-700">👥 已參與學生</p>
+            <p id="statStudents" class="text-2xl font-bold text-sky-900 mt-0.5">0 人</p>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
+            <p class="text-xs font-bold text-indigo-700">💬 累計對話次數</p>
+            <p id="statMessages" class="text-2xl font-bold text-indigo-900 mt-0.5">0 次</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <p class="text-xs font-bold text-emerald-700">🖼️ 已上傳設計圖</p>
+            <p id="statDrawings" class="text-2xl font-bold text-emerald-900 mt-0.5">0 人</p>
+          </div>
         </div>
+
+        <!-- 班別篩選與學號搜尋 -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-sm font-bold text-slate-600 mr-1">班別：</span>
+            <button onclick="setClassFilter('ALL')" id="filter-ALL" class="filter-btn bg-sky-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">全部</button>
+            <button onclick="setClassFilter('5A')" id="filter-5A" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5A</button>
+            <button onclick="setClassFilter('5B')" id="filter-5B" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5B</button>
+            <button onclick="setClassFilter('5C')" id="filter-5C" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5C</button>
+            <button onclick="setClassFilter('5D')" id="filter-5D" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5D</button>
+            <button onclick="setClassFilter('5E')" id="filter-5E" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5E</button>
+          </div>
+
+          <input id="searchInput" type="text" oninput="renderTeacherTable()" placeholder="搜尋學號或對話關鍵字..."
+            class="text-xs border-2 border-slate-200 rounded-lg px-3 py-1.5 w-56 focus:border-sky-500 focus:outline-none" />
+        </div>
+
+        <!-- 學生對話總表 -->
+        <div class="flex-1 overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="py-2.5 px-3 w-20">班別</th>
+                <th class="py-2.5 px-3 w-28">學號</th>
+                <th class="py-2.5 px-3 w-36">最後更新</th>
+                <th class="py-2.5 px-3 text-center w-40">最新設計圖</th>
+                <th class="py-2.5 px-3">完整對話紀錄（學生 ⇄ 黎家盈）</th>
+              </tr>
+            </thead>
+            <tbody id="teacherTableBody" class="divide-y divide-slate-200">
+              <tr><td colspan="5" class="py-8 text-center text-slate-400">正在載入雲端紀錄...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
       </div>
+    </section>
 
-      <!-- 統計卡片 -->
-      <div class="grid grid-cols-3 gap-3 my-4">
-        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
-          <p class="text-xs font-bold text-sky-700">👥 已參與學生</p>
-          <p id="statStudents" class="text-2xl font-bold text-sky-900 mt-0.5">0 人</p>
-        </div>
-        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
-          <p class="text-xs font-bold text-indigo-700">💬 累計對話次數</p>
-          <p id="statMessages" class="text-2xl font-bold text-indigo-900 mt-0.5">0 次</p>
-        </div>
-        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-          <p class="text-xs font-bold text-emerald-700">🖼️ 已上傳設計圖</p>
-          <p id="statDrawings" class="text-2xl font-bold text-emerald-900 mt-0.5">0 人</p>
-        </div>
-      </div>
-
-      <!-- 班別篩選與學號搜尋 -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <span class="text-sm font-bold text-slate-600 mr-1">班別：</span>
-          <button onclick="setClassFilter('ALL')" id="filter-ALL" class="filter-btn bg-sky-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">全部</button>
-          <button onclick="setClassFilter('5A')" id="filter-5A" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5A</button>
-          <button onclick="setClassFilter('5B')" id="filter-5B" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5B</button>
-          <button onclick="setClassFilter('5C')" id="filter-5C" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5C</button>
-          <button onclick="setClassFilter('5D')" id="filter-5D" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5D</button>
-          <button onclick="setClassFilter('5E')" id="filter-5E" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5E</button>
-        </div>
-
-        <input id="searchInput" type="text" oninput="renderTeacherTable()" placeholder="搜尋學號或對話關鍵字..."
-          class="text-xs border-2 border-slate-200 rounded-lg px-3 py-1.5 w-56 focus:border-sky-500 focus:outline-none" />
-      </div>
-
-      <!-- 學生對話總表 -->
-      <div class="flex-1 overflow-x-auto">
-        <table class="w-full text-left border-collapse text-sm">
-          <thead>
-            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
-              <th class="py-2.5 px-3 w-20">班別</th>
-              <th class="py-2.5 px-3 w-28">學號</th>
-              <th class="py-2.5 px-3 w-36">最後更新</th>
-              <th class="py-2.5 px-3 text-center w-40">最新設計圖</th>
-              <th class="py-2.5 px-3">完整對話紀錄（學生 ⇄ 黎家盈）</th>
-            </tr>
-          </thead>
-          <tbody id="teacherTableBody" class="divide-y divide-slate-200">
-            <tr><td colspan="5" class="py-8 text-center text-slate-400">正在載入雲端紀錄...</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-    </div>
-  </section>
+  </div>
 
   <!-- ================= 教師密碼驗證 Modal ================= -->
-  <div id="pwdModal" class="hidden fixed inset-0 bg-slate-950/75 flex items-center justify-center p-4 z-50">
+  <div id="pwdModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <div class="bg-white text-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6">
       <h3 class="text-lg font-bold mb-1">👩‍🏫 教師身分驗證</h3>
       <p class="text-xs text-slate-500 mb-4">請輸入教師密碼以查看學生對話紀錄</p>
@@ -304,7 +450,7 @@
   </div>
 
   <!-- ================= GAS 網址設定 Modal ================= -->
-  <div id="gasModal" class="hidden fixed inset-0 bg-slate-950/75 flex items-center justify-center p-4 z-50">
+  <div id="gasModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
     <div class="bg-white text-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6">
       <h3 class="text-lg font-bold mb-1">⚙️ 設定 Google Apps Script 網頁應用程式網址</h3>
       <p class="text-xs text-slate-500 mb-3">請貼上已部署為「網頁應用程式（所有人可存取）」、以 <code>/exec</code> 結尾的網址：</p>
@@ -318,13 +464,13 @@
   </div>
 
   <!-- ================= 設計圖放大檢視 Modal ================= -->
-  <div id="imgLightbox" class="hidden fixed inset-0 bg-slate-950/85 flex items-center justify-center p-4 z-50" onclick="this.classList.add('hidden')">
-    <div class="bg-white rounded-2xl p-3 max-w-3xl w-full max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+  <div id="imgLightbox" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50" onclick="this.classList.add('hidden')">
+    <div class="bg-white rounded-2xl p-3 max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between pb-2 mb-2 border-b">
         <h4 id="lightboxCaption" class="font-bold text-slate-800 text-sm">學生設計圖</h4>
-        <button onclick="document.getElementById('imgLightbox').classList.add('hidden')" class="text-xs bg-slate-800 text-white px-3 py-1 rounded-lg font-bold">✕ 關閉</button>
+        <button onclick="document.getElementById('imgLightbox').classList.add('hidden')" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg font-bold">✕ 關閉</button>
       </div>
-      <img id="lightboxImg" src="" alt="設計圖放大" class="max-h-[75vh] object-contain mx-auto rounded-lg" />
+      <img id="lightboxImg" src="" alt="設計圖放大" class="max-h-[76vh] object-contain mx-auto rounded-lg" />
     </div>
   </div>
 
@@ -335,16 +481,25 @@
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzRXHWVmaOumkdSiGVSetJOMgXvCvexkkGqNN7XlDyTMyA6udAT7836oUNMTnImd3_t/exec";
     const GAS_URL_KEY = "lai_water_rocket_gas_url_v1";
     const TEACHER_PWD = "wisdom2668";
+    const LAI_AVATAR_URL = "./lai-avatar.png";
+
+    const ROCKET_TEST_TEMPLATE = "你好！我們正在進行水火箭科學測試。第一次發射的設定是：載水量 ＿＿＿＿ 毫升、發射角度 ＿＿＿＿ 度，飛行距離為 ＿＿＿＿ 米。發射時出現了【 飛行距離太短 ／ 立即墜下 ／ 飛行路徑偏斜 ／ 結構鬆脫 】的問題。請從科學原理（例如反作用力、重心或空氣阻力）給我們 2 個改良方向提示，不用直接告訴我們答案。";
 
     let currentClass = "";
     let currentStudentId = "";
     let chatHistory = [];
-    let pendingVisionBase64 = "";   // 高清版（800px，供 Qwen-VL 判讀設計圖文字與單位）
+    let pendingVisionBase64 = "";   // 高清版（850px，供 Qwen-VL 判讀設計圖文字與單位）
     let pendingThumbBase64 = "";    // 壓縮版（<40KB，存入 Google Sheet）
+    let isSending = false;
 
     let teacherRecords = [];
     let currentClassFilter = "ALL";
     let autoRefreshTimer = null;
+
+    // 語音朗讀 (TTS) 狀態
+    let autoTtsEnabled = false;
+    let activeTtsBtn = null;
+    let cachedCantoneseVoice = null;
 
     // 初始化學號 1 - 34
     const idSelect = document.getElementById("studentIdSelect");
@@ -364,7 +519,359 @@
     }
 
     /******************************************************************
-     * 2. 畫面切換（入口 / 學生登入 / 學生對話 / 教師後台）
+     * 2. Three.js 3D 天宮太空站舷窗場景（地球弧線、大氣光暈、星海與空間站）
+     ******************************************************************/
+    (function initSpaceScene() {
+      const canvas = document.getElementById("spaceCanvas");
+      if (!canvas || typeof THREE === "undefined") return;
+
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 200);
+        camera.position.set(0, 0, 14);
+
+        // 燈光：模擬真實軌道太陽光 + 柔和地球反射藍光
+        const ambientLight = new THREE.AmbientLight(0x334155, 0.75);
+        scene.add(ambientLight);
+
+        const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.85);
+        sunLight.position.set(-14, 11, 10);
+        scene.add(sunLight);
+
+        const earthBounceLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+        earthBounceLight.position.set(6, -10, 4);
+        scene.add(earthBounceLight);
+
+        // 生成柔和圓形星點貼圖
+        function createStarSpriteTexture() {
+          const c = document.createElement("canvas");
+          c.width = 64;
+          c.height = 64;
+          const ctx = c.getContext("2d");
+          const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+          grad.addColorStop(0, "rgba(255,255,255,1)");
+          grad.addColorStop(0.25, "rgba(255,255,255,0.85)");
+          grad.addColorStop(0.6, "rgba(186,230,253,0.22)");
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 64, 64);
+          return new THREE.CanvasTexture(c);
+        }
+        const starTexture = createStarSpriteTexture();
+
+        // 多層次恆星色溫星海
+        function createStarLayer(count, spreadX, spreadY, minZ, maxZ, size, opacity) {
+          const geo = new THREE.BufferGeometry();
+          const positions = new Float32Array(count * 3);
+          const colors = new Float32Array(count * 3);
+          const palette = [
+            new THREE.Color(0xffffff),
+            new THREE.Color(0xe0f2fe),
+            new THREE.Color(0xfff7ed),
+            new THREE.Color(0xfef3c7),
+            new THREE.Color(0xbae6fd)
+          ];
+          for (let i = 0; i < count; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * spreadX;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * spreadY;
+            positions[i * 3 + 2] = minZ - Math.random() * (maxZ - minZ);
+            const col = palette[Math.floor(Math.random() * palette.length)];
+            colors[i * 3] = col.r;
+            colors[i * 3 + 1] = col.g;
+            colors[i * 3 + 2] = col.b;
+          }
+          geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+          geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+          const mat = new THREE.PointsMaterial({
+            size,
+            map: starTexture,
+            vertexColors: true,
+            transparent: true,
+            opacity,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+          });
+          return new THREE.Points(geo, mat);
+        }
+
+        const starGroup = new THREE.Group();
+        const farStars = createStarLayer(650, 72, 46, 18, 58, 0.24, 0.78);
+        const midStars = createStarLayer(240, 48, 32, 6, 20, 0.36, 0.9);
+        const nearStars = createStarLayer(65, 32, 22, -2, 6, 0.45, 0.85);
+        starGroup.add(farStars, midStars, nearStars);
+        scene.add(starGroup);
+
+        // 生成程序化 3D 地球與雲層貼圖
+        function createEarthTexture() {
+          const w = 1024, h = 512;
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+
+          // 深邃大洋底色
+          const ocean = ctx.createLinearGradient(0, 0, 0, h);
+          ocean.addColorStop(0, "#1e3a5f");
+          ocean.addColorStop(0.2, "#0c356a");
+          ocean.addColorStop(0.5, "#082954");
+          ocean.addColorStop(0.8, "#0b3263");
+          ocean.addColorStop(1, "#1e3a5f");
+          ctx.fillStyle = ocean;
+          ctx.fillRect(0, 0, w, h);
+
+          // 淺海礁棚光澤
+          for (let i = 0; i < 45; i++) {
+            const x = Math.random() * w;
+            const y = 70 + Math.random() * (h - 140);
+            const r = 18 + Math.random() * 55;
+            const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+            g.addColorStop(0, "rgba(14, 116, 144, 0.28)");
+            g.addColorStop(1, "rgba(14, 116, 144, 0)");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 大陸與島嶼輪廓
+          const continents = [
+            { x: 180, y: 185, rx: 75, ry: 48, c: "#2f6b4f" },
+            { x: 245, y: 215, rx: 45, ry: 32, c: "#5a7c4f" },
+            { x: 270, y: 315, rx: 42, ry: 68, c: "#34674a" },
+            { x: 520, y: 170, rx: 88, ry: 52, c: "#3c6e4e" },
+            { x: 550, y: 265, rx: 58, ry: 65, c: "#78714a" },
+            { x: 705, y: 185, rx: 115, ry: 64, c: "#36684b" },
+            { x: 785, y: 240, rx: 52, ry: 38, c: "#4d7850" },
+            { x: 840, y: 345, rx: 54, ry: 34, c: "#7b6c4a" }
+          ];
+          continents.forEach(ct => {
+            for (let j = 0; j < 7; j++) {
+              ctx.fillStyle = ct.c;
+              ctx.globalAlpha = 0.55 + Math.random() * 0.35;
+              ctx.beginPath();
+              ctx.ellipse(
+                ct.x + (Math.random() - 0.5) * ct.rx * 0.85,
+                ct.y + (Math.random() - 0.5) * ct.ry * 0.75,
+                ct.rx * (0.35 + Math.random() * 0.5),
+                ct.ry * (0.35 + Math.random() * 0.5),
+                Math.random() * Math.PI,
+                0, Math.PI * 2
+              );
+              ctx.fill();
+            }
+          });
+          ctx.globalAlpha = 1;
+
+          // 兩極冰雪冠
+          const north = ctx.createLinearGradient(0, 0, 0, 52);
+          north.addColorStop(0, "rgba(226, 232, 240, 0.88)");
+          north.addColorStop(1, "rgba(226, 232, 240, 0)");
+          ctx.fillStyle = north;
+          ctx.fillRect(0, 0, w, 52);
+
+          const south = ctx.createLinearGradient(0, h - 48, 0, h);
+          south.addColorStop(0, "rgba(226, 232, 240, 0)");
+          south.addColorStop(1, "rgba(226, 232, 240, 0.88)");
+          ctx.fillStyle = south;
+          ctx.fillRect(0, h - 48, w, 48);
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = THREE.RepeatWrapping;
+          return tex;
+        }
+
+        function createCloudTexture() {
+          const w = 1024, h = 512;
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.clearRect(0, 0, w, h);
+
+          for (let i = 0; i < 160; i++) {
+            const x = Math.random() * w;
+            const y = 35 + Math.random() * (h - 70);
+            const rx = 20 + Math.random() * 68;
+            const ry = 6 + Math.random() * 18;
+            const grad = ctx.createRadialGradient(x, y, 1, x, y, rx);
+            grad.addColorStop(0, "rgba(255, 255, 255, 0.48)");
+            grad.addColorStop(0.55, "rgba(224, 242, 254, 0.18)");
+            grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate((Math.random() - 0.5) * 0.45);
+            ctx.scale(1, ry / rx);
+            ctx.translate(-x, -y);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(x, y, rx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+          const tex = new THREE.CanvasTexture(c);
+          tex.wrapS = THREE.RepeatWrapping;
+          return tex;
+        }
+
+        // 地球群組（位於下方遠處形成天宮舷窗弧線）
+        const earthGroup = new THREE.Group();
+        earthGroup.position.set(1.6, -10.6, -6.5);
+        earthGroup.rotation.z = 0.24;
+
+        const earthGeo = new THREE.SphereGeometry(9.6, 56, 56);
+        const earthMat = new THREE.MeshPhongMaterial({
+          map: createEarthTexture(),
+          specular: new THREE.Color(0x1d4ed8),
+          shininess: 14
+        });
+        const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+        earthGroup.add(earthMesh);
+
+        const cloudGeo = new THREE.SphereGeometry(9.72, 48, 48);
+        const cloudMat = new THREE.MeshPhongMaterial({
+          map: createCloudTexture(),
+          transparent: true,
+          opacity: 0.72,
+          depthWrite: false
+        });
+        const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
+        earthGroup.add(cloudMesh);
+
+        // 大氣層散射光暈（於地平線最亮，向深空柔和漸隱至 0）
+        const atmosGeo = new THREE.SphereGeometry(10.22, 48, 48);
+        const atmosMat = new THREE.ShaderMaterial({
+          vertexShader: `
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+            void main() {
+              vNormal = normalize(normalMatrix * normal);
+              vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+              vViewPos = -mvPos.xyz;
+              gl_Position = projectionMatrix * mvPos;
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vNormal;
+            varying vec3 vViewPos;
+            void main() {
+              vec3 viewDir = normalize(vViewPos);
+              float edge = max(0.0, dot(-normalize(vNormal), viewDir));
+              float intensity = pow(clamp(edge * 2.85, 0.0, 1.0), 2.6) * 0.75;
+              gl_FragColor = vec4(0.30, 0.74, 1.0, 1.0) * intensity;
+            }
+          `,
+          blending: THREE.AdditiveBlending,
+          side: THREE.BackSide,
+          transparent: true,
+          depthWrite: false
+        });
+        const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+        earthGroup.add(atmosMesh);
+        scene.add(earthGroup);
+
+        // 遠景 3D 天宮軌道空間站剪影
+        const stationGroup = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.65, roughness: 0.35 });
+        const solarMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, emissive: 0x0f172a, metalness: 0.5, roughness: 0.25 });
+
+        const coreCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.95, 16), bodyMat);
+        coreCyl.rotation.z = Math.PI / 2;
+        stationGroup.add(coreCyl);
+
+        const nodeModule = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 14), bodyMat);
+        stationGroup.add(nodeModule);
+
+        [-0.36, 0.36].forEach(xOffset => {
+          [-0.55, 0.55].forEach(zOffset => {
+            const wing = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.78), solarMat);
+            wing.position.set(xOffset, 0, zOffset);
+            stationGroup.add(wing);
+          });
+        });
+
+        stationGroup.position.set(-7.5, 4.2, -5);
+        stationGroup.rotation.set(0.35, 0.4, -0.18);
+        scene.add(stationGroup);
+
+        // 流星軌跡
+        const meteorGeo = new THREE.BufferGeometry();
+        const meteorPos = new Float32Array([0, 0, 0, -1.6, 0.65, 0]);
+        meteorGeo.setAttribute("position", new THREE.BufferAttribute(meteorPos, 3));
+        const meteorMat = new THREE.LineBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0 });
+        const meteorLine = new THREE.Line(meteorGeo, meteorMat);
+        scene.add(meteorLine);
+
+        let meteorActive = false;
+        let meteorLife = 0;
+        let nextMeteorTime = 3.5;
+
+        // 滑鼠微視差
+        let targetMouseX = 0, targetMouseY = 0;
+        window.addEventListener("pointermove", (e) => {
+          targetMouseX = (e.clientX / window.innerWidth - 0.5) * 0.75;
+          targetMouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
+        }, { passive: true });
+
+        // 視窗大小自適應
+        window.addEventListener("resize", () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        const clock = new THREE.Clock();
+        function animate() {
+          requestAnimationFrame(animate);
+          const dt = Math.min(clock.getDelta(), 0.1);
+          const elapsed = clock.getElapsedTime();
+
+          // 地球與雲層緩慢自轉
+          earthMesh.rotation.y += dt * 0.022;
+          cloudMesh.rotation.y += dt * 0.031;
+
+          // 星海緩慢流動與視差
+          starGroup.rotation.y += dt * 0.004;
+          camera.position.x += (targetMouseX - camera.position.x) * 0.03;
+          camera.position.y += (-targetMouseY - camera.position.y) * 0.03;
+          camera.lookAt(0, 0, -4);
+
+          // 太空站沿弧形軌道緩緩巡航
+          const orbitPhase = (elapsed * 0.032) % 1;
+          const x = -11 + orbitPhase * 22;
+          const y = 3.2 + Math.sin(orbitPhase * Math.PI) * 1.6;
+          stationGroup.position.set(x, y, -4.5);
+          stationGroup.rotation.y = elapsed * 0.12;
+
+          // 偶發流星
+          if (!meteorActive && elapsed > nextMeteorTime) {
+            meteorActive = true;
+            meteorLife = 0;
+            meteorLine.position.set((Math.random() - 0.3) * 10, 3.5 + Math.random() * 3, -9);
+            nextMeteorTime = elapsed + 6 + Math.random() * 8;
+          }
+          if (meteorActive) {
+            meteorLife += dt * 1.4;
+            meteorLine.position.x += dt * 14;
+            meteorLine.position.y -= dt * 5.7;
+            meteorMat.opacity = Math.sin(Math.min(meteorLife, 1) * Math.PI) * 0.85;
+            if (meteorLife >= 1) {
+              meteorActive = false;
+              meteorMat.opacity = 0;
+            }
+          }
+
+          renderer.render(scene, camera);
+        }
+        animate();
+      } catch (err) {
+        console.warn("Three.js background skipped:", err);
+      }
+    })();
+
+    /******************************************************************
+     * 3. 畫面切換（入口 / 學生登入 / 學生對話 / 教師後台）
      ******************************************************************/
     function hideAllViews() {
       ["roleView", "studentLoginView", "studentChatView", "teacherView"].forEach(id => {
@@ -373,6 +880,7 @@
     }
 
     function backToRoleView() {
+      stopSpeechSynthesis();
       if (autoRefreshTimer) toggleAutoRefresh();
       hideAllViews();
       document.getElementById("roleView").classList.remove("hidden");
@@ -391,30 +899,73 @@
         return;
       }
 
+      stopSpeechSynthesis();
       currentClass = cls;
       currentStudentId = sid;
       chatHistory = [];
       clearPendingPhoto();
+      document.getElementById("templateHintBar").classList.add("hidden");
 
       document.getElementById("studentBadge").textContent = `${currentClass} 班 ${currentStudentId} 號`;
+      document.getElementById("studentSubTitle").textContent = `水火箭工程顧問｜${currentClass} 班 ${currentStudentId} 號連線中`;
+
       hideAllViews();
       document.getElementById("studentChatView").classList.remove("hidden");
 
       const container = document.getElementById("chatContainer");
       container.innerHTML = "";
-      appendAstronautBubble(`哈囉，${currentClass} 班 ${currentStudentId} 號同學！我是太空人黎家盈👩‍🚀。剛從太空站連線給你！想檢查水火箭設計圖、改良試飛，還是問太空知識都可以喔！`);
+      appendAstronautBubble(
+        `哈囉，${currentClass} 班 ${currentStudentId} 號同學！我是太空人黎家盈。剛從天宮空間站連線給你！你可以點下方「快速提問」或上傳設計圖，跟我一起研究水火箭喔！`,
+        false
+      );
     }
 
     function logoutStudent() {
+      stopSpeechSynthesis();
       currentClass = "";
       currentStudentId = "";
       chatHistory = [];
       clearPendingPhoto();
+      document.getElementById("templateHintBar").classList.add("hidden");
       backToRoleView();
     }
 
     /******************************************************************
-     * 3. 學生設計圖選取與雙規格壓縮（清晰讀圖版 + 試算表存檔版）
+     * 4. 快速提問捷徑與輸入框自動高度
+     ******************************************************************/
+    function autoResizeTextarea(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(el.scrollHeight, 160) + "px";
+    }
+
+    function fillRocketTestTemplate() {
+      if (isSending) return;
+      const inputEl = document.getElementById("userInput");
+      inputEl.value = ROCKET_TEST_TEMPLATE;
+      autoResizeTextarea(inputEl);
+      document.getElementById("templateHintBar").classList.remove("hidden");
+      inputEl.focus();
+
+      // 自動選取第一個「＿＿＿＿」，方便學生直接打字填入載水量
+      const blankIdx = inputEl.value.indexOf("＿＿＿＿");
+      if (blankIdx !== -1 && typeof inputEl.setSelectionRange === "function") {
+        inputEl.setSelectionRange(blankIdx, blankIdx + 4);
+      }
+    }
+
+    function sendQuickQuestion(questionText) {
+      const inputEl = document.getElementById("userInput");
+      if (isSending) {
+        inputEl.value = questionText;
+        autoResizeTextarea(inputEl);
+        return;
+      }
+      inputEl.value = questionText;
+      sendMessage();
+    }
+
+    /******************************************************************
+     * 5. 學生設計圖選取與雙規格壓縮（清晰讀圖版 + 試算表存檔版）
      ******************************************************************/
     function handleChatPhotoSelected(event) {
       const file = event.target.files[0];
@@ -461,15 +1012,125 @@
     function clearPendingPhoto() {
       pendingVisionBase64 = "";
       pendingThumbBase64 = "";
-      document.getElementById("chatPhotoInput").value = "";
+      const cam = document.getElementById("chatCameraInput");
+      const gal = document.getElementById("chatGalleryInput");
+      if (cam) cam.value = "";
+      if (gal) gal.value = "";
       document.getElementById("photoPreviewImg").src = "";
       document.getElementById("photoPreviewBar").classList.add("hidden");
     }
 
     /******************************************************************
-     * 4. 發送訊息與接收黎家盈回覆
+     * 6. 廣東話語音朗讀 (TTS)
+     ******************************************************************/
+    function pickCantoneseVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+
+      return (
+        voices.find(v => /zh[-_]?hk|yue[-_]?hk/i.test(v.lang)) ||
+        voices.find(v => /cantonese|hong\s*kong|sinji|廣東話|粵語/i.test(v.name)) ||
+        voices.find(v => /^yue/i.test(v.lang)) ||
+        voices.find(v => /zh[-_]?tw/i.test(v.lang)) ||
+        voices.find(v => /^zh/i.test(v.lang)) ||
+        null
+      );
+    }
+
+    if ("speechSynthesis" in window) {
+      cachedCantoneseVoice = pickCantoneseVoice();
+      window.speechSynthesis.onvoiceschanged = () => {
+        cachedCantoneseVoice = pickCantoneseVoice();
+      };
+    }
+
+    function cleanTextForSpeech(text) {
+      return String(text || "")
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu, " ")
+        .replace(/[•|｜]/g, "，")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function resetTtsButtonUI(btn) {
+      if (!btn) return;
+      btn.textContent = "🔊 聽黎家盈講";
+      btn.className = "text-[11px] bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-400/35 px-2.5 py-1 rounded-full transition font-medium flex items-center gap-1";
+    }
+
+    function stopSpeechSynthesis() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (activeTtsBtn) {
+        resetTtsButtonUI(activeTtsBtn);
+        activeTtsBtn = null;
+      }
+    }
+
+    function toggleAutoTts() {
+      const btn = document.getElementById("autoTtsBtn");
+      autoTtsEnabled = !autoTtsEnabled;
+      if (autoTtsEnabled) {
+        btn.textContent = "🔊 自動朗讀：開";
+        btn.className = "text-[11px] sm:text-xs bg-sky-600/80 hover:bg-sky-500 text-white px-2.5 py-1.5 rounded-lg border border-sky-400/50 transition font-bold";
+      } else {
+        stopSpeechSynthesis();
+        btn.textContent = "🔇 自動朗讀：關";
+        btn.className = "text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-600/80 transition font-medium";
+      }
+    }
+
+    function speakReply(rawText, btnEl) {
+      if (!("speechSynthesis" in window)) {
+        alert("此瀏覽器暫不支援廣東話語音朗讀功能。");
+        return;
+      }
+
+      const wasSameBtn = activeTtsBtn === btnEl && window.speechSynthesis.speaking;
+      stopSpeechSynthesis();
+      if (wasSameBtn) return;
+
+      const spoken = cleanTextForSpeech(rawText);
+      if (!spoken) return;
+
+      const utterance = new SpeechSynthesisUtterance(spoken);
+      utterance.lang = "zh-HK";
+      utterance.rate = 0.96;
+      utterance.pitch = 1.03;
+
+      const voice = cachedCantoneseVoice || pickCantoneseVoice();
+      if (voice) utterance.voice = voice;
+
+      if (btnEl) {
+        activeTtsBtn = btnEl;
+        btnEl.textContent = "⏹️ 停止朗讀";
+        btnEl.className = "text-[11px] bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 border border-rose-400/50 px-2.5 py-1 rounded-full transition font-bold flex items-center gap-1";
+      }
+
+      utterance.onend = () => {
+        if (activeTtsBtn === btnEl) {
+          resetTtsButtonUI(btnEl);
+          activeTtsBtn = null;
+        }
+      };
+      utterance.onerror = () => {
+        if (activeTtsBtn === btnEl) {
+          resetTtsButtonUI(btnEl);
+          activeTtsBtn = null;
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    /******************************************************************
+     * 7. 發送訊息、動態等待氣泡與接收黎家盈回覆
      ******************************************************************/
     async function sendMessage() {
+      if (isSending) return;
+
       const inputEl = document.getElementById("userInput");
       let text = inputEl.value.trim();
       const visionImg = pendingVisionBase64;
@@ -486,10 +1147,15 @@
         return;
       }
 
+      stopSpeechSynthesis();
       inputEl.value = "";
+      inputEl.style.height = "auto";
+      document.getElementById("templateHintBar").classList.add("hidden");
       clearPendingPhoto();
+
       setSendingState(true, Boolean(visionImg));
       appendStudentBubble(text, thumbImg);
+      showWaitingBubble(Boolean(visionImg));
 
       try {
         const res = await fetch(gasUrl, {
@@ -512,8 +1178,10 @@
         }
 
         chatHistory = data.updatedHistory || chatHistory;
-        appendAstronautBubble(data.reply);
+        removeWaitingBubble();
+        appendAstronautBubble(data.reply, autoTtsEnabled);
       } catch (err) {
+        removeWaitingBubble();
         const msg = String(err.message || err);
         appendErrorBubble(msg.includes("Error") ? ("❌ " + msg) : ("❌ Error：" + msg));
       } finally {
@@ -521,57 +1189,160 @@
       }
     }
 
-    function setSendingState(isLoading, isPhoto) {
+    function setSendingState(loading, isPhoto) {
+      isSending = loading;
       const btn = document.getElementById("sendBtn");
       const input = document.getElementById("userInput");
-      const photoBtn = document.getElementById("photoBtn");
-      btn.disabled = isLoading;
-      input.disabled = isLoading;
-      photoBtn.disabled = isLoading;
-      btn.textContent = isLoading ? (isPhoto ? "檢視圖中..." : "連線中...") : "發送 ➔";
+      const camBtn = document.getElementById("cameraBtn");
+      const galBtn = document.getElementById("galleryBtn");
+      const micBtn = document.getElementById("micBtn");
+
+      btn.disabled = loading;
+      input.disabled = loading;
+      camBtn.disabled = loading;
+      galBtn.disabled = loading;
+      micBtn.disabled = loading;
+
+      document.querySelectorAll("[data-quick-btn]").forEach(el => {
+        el.disabled = loading;
+        el.classList.toggle("opacity-50", loading);
+      });
+
+      btn.textContent = loading ? (isPhoto ? "檢視圖中..." : "傳送中...") : "發送 ➔";
+    }
+
+    function showWaitingBubble(isPhoto) {
+      removeWaitingBubble();
+      const container = document.getElementById("chatContainer");
+      const div = document.createElement("div");
+      div.id = "waitingSignalBubble";
+      div.className = "flex items-start gap-2.5";
+
+      const statusText = isPhoto
+        ? "🔍 黎家盈正喺天宮空間站檢視緊你張設計圖（核對 4 項設計標準中）..."
+        : "🛰️ 天宮空間站訊號傳送中，黎家盈正在思考回覆...";
+
+      div.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-gradient-to-b from-sky-800 to-slate-900 border-2 border-sky-400/60 overflow-hidden shrink-0 mt-0.5 shadow">
+          <img src="${LAI_AVATAR_URL}" alt="黎家盈" class="w-full h-full object-cover object-top" />
+        </div>
+        <div class="bg-slate-800/90 border border-sky-400/35 text-sky-100 rounded-2xl rounded-tl-none px-4 py-3 max-w-[84%] shadow-md">
+          <div class="flex items-center gap-2.5">
+            <div class="flex items-end gap-0.5 h-3.5 shrink-0" aria-hidden="true">
+              <span class="w-1 h-full bg-sky-400 rounded-full signal-bar"></span>
+              <span class="w-1 h-full bg-sky-300 rounded-full signal-bar"></span>
+              <span class="w-1 h-full bg-sky-400 rounded-full signal-bar"></span>
+              <span class="w-1 h-full bg-sky-200 rounded-full signal-bar"></span>
+            </div>
+            <p class="text-xs sm:text-sm font-medium text-sky-100">${escapeHtml(statusText)}</p>
+          </div>
+        </div>`;
+
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function removeWaitingBubble() {
+      const el = document.getElementById("waitingSignalBubble");
+      if (el) el.remove();
     }
 
     function appendStudentBubble(text, imgSrc = "") {
       const container = document.getElementById("chatContainer");
       const div = document.createElement("div");
       div.className = "flex justify-end";
-      const imgHtml = imgSrc
-        ? `<img src="${imgSrc}" alt="水火箭設計圖" class="max-h-44 rounded-xl border border-sky-300/50 bg-white mb-2 object-contain" />`
-        : "";
-      div.innerHTML = `
-        <div class="bg-sky-600 text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-[82%] shadow-md">
-          ${imgHtml}
-          <p class="text-sm md:text-base leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</p>
-        </div>`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bg-sky-600/95 border border-sky-400/30 text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-[84%] shadow-md";
+
+      if (imgSrc) {
+        const imgWrap = document.createElement("div");
+        imgWrap.className = "relative inline-block mb-2 cursor-pointer group";
+        imgWrap.onclick = () => openLightbox("我的水火箭設計圖", imgSrc);
+
+        const img = document.createElement("img");
+        img.src = imgSrc;
+        img.alt = "水火箭設計圖";
+        img.className = "max-h-48 rounded-xl border border-sky-200/50 bg-white object-contain group-hover:opacity-95 transition";
+
+        const badge = document.createElement("span");
+        badge.className = "absolute bottom-1.5 right-1.5 bg-slate-950/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow";
+        badge.textContent = "🔍 點擊放大";
+
+        imgWrap.appendChild(img);
+        imgWrap.appendChild(badge);
+        bubble.appendChild(imgWrap);
+      }
+
+      const p = document.createElement("p");
+      p.className = "text-sm sm:text-base leading-relaxed whitespace-pre-wrap";
+      p.textContent = text;
+      bubble.appendChild(p);
+
+      div.appendChild(bubble);
       container.appendChild(div);
       container.scrollTop = container.scrollHeight;
     }
 
-    function appendAstronautBubble(replyText) {
+    function appendAstronautBubble(replyText, shouldAutoSpeak = false) {
       const container = document.getElementById("chatContainer");
       const div = document.createElement("div");
       div.className = "flex items-start gap-2.5";
-      div.innerHTML = `
-        <div class="w-9 h-9 rounded-full bg-indigo-700 border border-sky-400/50 flex items-center justify-center text-lg shrink-0 mt-0.5">👩‍🚀</div>
-        <div class="bg-slate-800/95 border border-sky-500/30 text-slate-100 rounded-2xl rounded-tl-none px-4 py-3 max-w-[84%] shadow-md">
-          <p class="text-[11px] font-bold text-sky-300 mb-1">黎家盈・太空站即時回覆</p>
-          <p class="text-sm md:text-base leading-relaxed whitespace-pre-wrap">${escapeHtml(replyText)}</p>
-        </div>`;
+
+      const avatarWrap = document.createElement("div");
+      avatarWrap.className = "w-10 h-10 rounded-full bg-gradient-to-b from-sky-800 to-slate-900 border-2 border-sky-400/50 overflow-hidden shrink-0 mt-0.5 shadow";
+      const avatarImg = document.createElement("img");
+      avatarImg.src = LAI_AVATAR_URL;
+      avatarImg.alt = "黎家盈";
+      avatarImg.className = "w-full h-full object-cover object-top";
+      avatarWrap.appendChild(avatarImg);
+
+      const card = document.createElement("div");
+      card.className = "bg-slate-800/90 border border-sky-400/25 text-slate-100 rounded-2xl rounded-tl-none px-4 py-3 max-w-[84%] shadow-md space-y-2";
+
+      const headerRow = document.createElement("div");
+      headerRow.className = "flex items-center justify-between gap-3 flex-wrap";
+
+      const title = document.createElement("p");
+      title.className = "text-[11px] font-bold text-sky-300";
+      title.textContent = "黎家盈・天宮太空站即時回覆";
+
+      const ttsBtn = document.createElement("button");
+      ttsBtn.type = "button";
+      resetTtsButtonUI(ttsBtn);
+      ttsBtn.onclick = () => speakReply(replyText, ttsBtn);
+
+      headerRow.appendChild(title);
+      headerRow.appendChild(ttsBtn);
+
+      const body = document.createElement("p");
+      body.className = "text-sm sm:text-base leading-relaxed whitespace-pre-wrap";
+      body.textContent = replyText;
+
+      card.appendChild(headerRow);
+      card.appendChild(body);
+      div.appendChild(avatarWrap);
+      div.appendChild(card);
+
       container.appendChild(div);
       container.scrollTop = container.scrollHeight;
+
+      if (shouldAutoSpeak) {
+        speakReply(replyText, ttsBtn);
+      }
     }
 
     function appendErrorBubble(msg) {
       const container = document.getElementById("chatContainer");
       const div = document.createElement("div");
-      div.className = "text-center text-xs font-bold text-rose-200 bg-rose-950/90 border border-rose-500/60 py-2.5 px-4 rounded-xl";
+      div.className = "text-center text-xs sm:text-sm font-bold text-rose-200 bg-rose-950/90 border border-rose-500/60 py-2.5 px-4 rounded-xl";
       div.textContent = msg;
       container.appendChild(div);
       container.scrollTop = container.scrollHeight;
     }
 
     /******************************************************************
-     * 5. 廣東話語音輸入 (STT)
+     * 8. 廣東話語音輸入 (STT)
      ******************************************************************/
     let recognition = null;
     let isRecording = false;
@@ -584,6 +1355,7 @@
       recognition.onresult = (e) => {
         const inputEl = document.getElementById("userInput");
         inputEl.value = (inputEl.value ? inputEl.value + " " : "") + e.results[0][0].transcript;
+        autoResizeTextarea(inputEl);
       };
       recognition.onend = () => stopMicUI();
       recognition.onerror = () => stopMicUI();
@@ -594,8 +1366,11 @@
         alert("此瀏覽器不支援語音輸入，請直接打字或上傳設計圖。");
         return;
       }
-      if (isRecording) { recognition.stop(); stopMicUI(); }
-      else {
+      if (isRecording) {
+        recognition.stop();
+        stopMicUI();
+      } else {
+        stopSpeechSynthesis();
         isRecording = true;
         recognition.start();
         document.getElementById("micBtn").classList.add("pulse-mic", "bg-rose-600", "text-white");
@@ -610,7 +1385,7 @@
     }
 
     /******************************************************************
-     * 6. 教師介面：密碼驗證、讀取紀錄與即時篩選
+     * 9. 教師介面：密碼驗證、讀取紀錄與即時篩選
      ******************************************************************/
     function openTeacherModal() {
       document.getElementById("pwdInput").value = "";
