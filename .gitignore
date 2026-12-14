@@ -1,0 +1,15 @@
+# 保護 Google Apps Script 後端與 API 金鑰（不推上公開 GitHub）
+Code.gs
+*.gs
+
+# 環境變數與密鑰檔案
+.env
+.env.*
+*.key
+*.pem
+
+# 系統與編輯器暫存檔
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>太空連線：水火箭工程顧問 黎家盈</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0%, #020617 100%);
+    }
+    .star-bg {
+      background-image:
+        radial-gradient(1.5px 1.5px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(1.5px 1.5px at 90px 80px, #bae6fd, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 160px 40px, #e0f2fe, rgba(0,0,0,0)),
+        radial-gradient(2px 2px at 230px 110px, #ffffff, rgba(0,0,0,0)),
+        radial-gradient(1px 1px at 310px 60px, #93c5fd, rgba(0,0,0,0));
+      background-repeat: repeat;
+      background-size: 360px 160px;
+    }
+    .pulse-dot {
+      animation: pulse-green 1.8s infinite;
+    }
+    @keyframes pulse-green {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+    .pulse-mic {
+      animation: pulse-ring 1.2s infinite;
+    }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 12px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-100 star-bg">
+
+  <!-- ================= 畫面 0：入口角色選擇（老師介面 / 學生介面） ================= -->
+  <section id="roleView" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-slate-900/90 backdrop-blur border border-sky-500/30 rounded-3xl shadow-2xl p-6 md:p-10 max-w-lg w-full text-center space-y-6">
+      <div class="space-y-2">
+        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-sky-500 to-indigo-700 flex items-center justify-center text-4xl shadow-lg border-2 border-sky-300/60">
+          👩‍🚀
+        </div>
+        <div class="inline-flex items-center gap-2 bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold px-3 py-1 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+          天宮空間站訊號已連線
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold text-white tracking-wide">黎家盈・水火箭工程顧問</h1>
+        <p class="text-sm text-slate-300">香港小學五年級科學科｜太空即時連線系統</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+        <button onclick="openStudentLogin()"
+          class="group bg-sky-600 hover:bg-sky-500 active:scale-[0.98] text-white rounded-2xl p-6 shadow-lg border border-sky-400/40 transition flex flex-col items-center gap-2">
+          <span class="text-4xl group-hover:scale-110 transition">🚀</span>
+          <span class="text-lg font-bold">學生介面</span>
+          <span class="text-xs text-sky-100">與太空人黎家盈對話</span>
+        </button>
+
+        <button onclick="openTeacherModal()"
+          class="group bg-slate-800 hover:bg-slate-700 active:scale-[0.98] text-white rounded-2xl p-6 shadow-lg border border-slate-600 transition flex flex-col items-center gap-2">
+          <span class="text-4xl group-hover:scale-110 transition">👩‍🏫</span>
+          <span class="text-lg font-bold">教師介面</span>
+          <span class="text-xs text-slate-300">查閱學生對話與紀錄</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 畫面 1：學生登入介面（班別 + 學號） ================= -->
+  <section id="studentLoginView" class="hidden flex-1 flex items-center justify-center p-4">
+    <div class="bg-slate-900/90 backdrop-blur border border-sky-500/30 rounded-3xl shadow-2xl p-6 md:p-8 max-w-md w-full space-y-5">
+      <div class="text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-3xl mb-3">
+          🛰️
+        </div>
+        <h2 class="text-xl font-bold text-white">太空通訊登記</h2>
+        <p class="text-xs text-slate-300 mt-1">請選擇你的班別和學號，連線至太空人黎家盈</p>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-sky-200 mb-1">班別</label>
+          <select id="classSelect" class="w-full rounded-xl bg-slate-800 border-2 border-slate-600 text-white px-4 py-3 text-base font-medium focus:border-sky-400 focus:outline-none">
+            <option value="">-- 請選擇班別 --</option>
+            <option value="5A">5A 班</option>
+            <option value="5B">5B 班</option>
+            <option value="5C">5C 班</option>
+            <option value="5D">5D 班</option>
+            <option value="5E">5E 班</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-sky-200 mb-1">學號</label>
+          <select id="studentIdSelect" class="w-full rounded-xl bg-slate-800 border-2 border-slate-600 text-white px-4 py-3 text-base font-medium focus:border-sky-400 focus:outline-none">
+            <option value="">-- 請選擇學號 --</option>
+          </select>
+        </div>
+
+        <button onclick="startStudentChat()"
+          class="w-full bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-bold text-base py-3.5 rounded-xl shadow-lg transition">
+          開始與黎家盈通話 🚀
+        </button>
+
+        <button onclick="backToRoleView()"
+          class="w-full text-xs text-slate-400 hover:text-white py-1.5 transition">
+          ← 返回選擇身分
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 畫面 2：學生極簡太空對話介面 ================= -->
+  <section id="studentChatView" class="hidden flex-1 flex flex-col max-w-3xl w-full mx-auto p-2 sm:p-4 h-screen">
+    <div class="flex-1 flex flex-col bg-slate-900/90 backdrop-blur border border-sky-500/30 rounded-3xl shadow-2xl overflow-hidden">
+
+      <!-- 頂部太空站通訊狀態列 -->
+      <header class="bg-slate-950/80 border-b border-slate-700/80 px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-sky-500 to-indigo-700 flex items-center justify-center text-2xl border border-sky-300/60">
+              👩‍🚀
+            </div>
+            <span class="w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-950 absolute bottom-0 right-0 pulse-dot"></span>
+          </div>
+          <div>
+            <h2 class="text-base font-bold text-white leading-tight">黎家盈（太空連線中）</h2>
+            <p class="text-xs text-sky-300">香港預備太空人｜水火箭工程顧問</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="studentBadge" class="bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold px-3 py-1 rounded-full"></span>
+          <button onclick="logoutStudent()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-600 transition">
+            離開
+          </button>
+        </div>
+      </header>
+
+      <!-- 對話訊息區 -->
+      <div id="chatContainer" class="flex-1 p-4 space-y-4 overflow-y-auto bg-slate-950/30">
+        <!-- 對話氣泡由 JS 動態注入 -->
+      </div>
+
+      <!-- 底部極簡輸入區 -->
+      <div class="bg-slate-900 border-t border-slate-700/80 p-3 space-y-2">
+        <!-- 待傳送設計圖預覽列 -->
+        <div id="photoPreviewBar" class="hidden flex items-center justify-between gap-3 bg-indigo-950/80 border border-indigo-500/40 rounded-xl p-2">
+          <div class="flex items-center gap-2.5">
+            <img id="photoPreviewImg" src="" alt="設計圖預覽" class="h-12 w-16 object-cover rounded-lg border border-indigo-400 bg-white" />
+            <div class="text-xs">
+              <p class="font-bold text-indigo-200">📸 已附上水火箭設計圖</p>
+              <p class="text-indigo-300/80">按發送給黎家盈檢查 4 項設計標準</p>
+            </div>
+          </div>
+          <button type="button" onclick="clearPendingPhoto()" class="text-xs bg-slate-800 hover:bg-rose-600 text-slate-200 px-2.5 py-1.5 rounded-lg transition">
+            ✕ 移除
+          </button>
+        </div>
+
+        <input id="chatPhotoInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleChatPhotoSelected(event)" />
+
+        <div class="flex items-end gap-2">
+          <button id="photoBtn" type="button" onclick="document.getElementById('chatPhotoInput').click()" title="上傳設計圖"
+            class="shrink-0 bg-slate-800 hover:bg-indigo-600 text-sky-200 hover:text-white border border-slate-600 rounded-xl px-3 py-3 flex flex-col items-center justify-center transition">
+            <span class="text-lg leading-none">📷</span>
+            <span class="text-[10px] font-bold mt-1">設計圖</span>
+          </button>
+
+          <button id="micBtn" type="button" onclick="toggleSpeech()" title="廣東話語音輸入"
+            class="shrink-0 bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white border border-slate-600 rounded-xl px-3 py-3 flex flex-col items-center justify-center transition">
+            <span class="text-lg leading-none">🎤</span>
+            <span id="micLabel" class="text-[10px] font-bold mt-1">語音</span>
+          </button>
+
+          <textarea id="userInput" rows="2"
+            placeholder="向太空人黎家盈發問（水火箭設計、改良或太空問題），或按左方上傳設計圖..."
+            class="flex-1 rounded-xl bg-slate-800 border border-slate-600 text-white placeholder-slate-400 px-3.5 py-2.5 text-sm md:text-base focus:border-sky-400 focus:outline-none resize-none"
+            onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendMessage();}"></textarea>
+
+          <button id="sendBtn" onclick="sendMessage()"
+            class="shrink-0 bg-sky-600 hover:bg-sky-500 disabled:bg-slate-700 disabled:text-slate-400 text-white font-bold px-5 py-4 rounded-xl shadow transition text-sm">
+            發送 ➔
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 畫面 3：教師紀錄介面 ================= -->
+  <section id="teacherView" class="hidden flex-1 max-w-7xl w-full mx-auto p-3 md:p-5 flex flex-col">
+    <div class="flex-1 flex flex-col bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 p-4 md:p-6">
+
+      <!-- 頂部標題與控制按鈕 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800 flex flex-wrap items-center gap-2">
+            <span>👩‍🏫 教師後台：學生與黎家盈對話紀錄</span>
+            <span id="syncStatusBadge" class="text-xs font-medium bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">尚未載入</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">所有學生對話與設計圖紀錄自動同步至 Google Sheet</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="autoRefreshBtn" onclick="toggleAutoRefresh()"
+            class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg font-bold transition">
+            ⏱️ 自動刷新：關
+          </button>
+          <button onclick="openGasConfigModal()"
+            class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-lg font-medium">
+            ⚙️ 設定 GAS 網址
+          </button>
+          <button onclick="fetchTeacherRecords()"
+            class="text-xs bg-sky-600 hover:bg-sky-700 text-white px-3.5 py-2 rounded-lg font-bold shadow-sm">
+            🔄 刷新紀錄
+          </button>
+          <a href="https://docs.google.com/spreadsheets/d/1lhwuZ5N8j4e0a0kgGOCd2KQnWwl_3C9yorUtw50mQbE/edit?usp=sharing"
+             target="_blank"
+             class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg font-bold shadow-sm">
+            📊 開啟 Google Sheet ↗
+          </a>
+          <button onclick="backToRoleView()"
+            class="text-xs bg-slate-700 hover:bg-slate-800 text-white px-3.5 py-2 rounded-lg font-bold">
+            返回首頁
+          </button>
+        </div>
+      </div>
+
+      <!-- 統計卡片 -->
+      <div class="grid grid-cols-3 gap-3 my-4">
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+          <p class="text-xs font-bold text-sky-700">👥 已參與學生</p>
+          <p id="statStudents" class="text-2xl font-bold text-sky-900 mt-0.5">0 人</p>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
+          <p class="text-xs font-bold text-indigo-700">💬 累計對話次數</p>
+          <p id="statMessages" class="text-2xl font-bold text-indigo-900 mt-0.5">0 次</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <p class="text-xs font-bold text-emerald-700">🖼️ 已上傳設計圖</p>
+          <p id="statDrawings" class="text-2xl font-bold text-emerald-900 mt-0.5">0 人</p>
+        </div>
+      </div>
+
+      <!-- 班別篩選與學號搜尋 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-sm font-bold text-slate-600 mr-1">班別：</span>
+          <button onclick="setClassFilter('ALL')" id="filter-ALL" class="filter-btn bg-sky-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">全部</button>
+          <button onclick="setClassFilter('5A')" id="filter-5A" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5A</button>
+          <button onclick="setClassFilter('5B')" id="filter-5B" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5B</button>
+          <button onclick="setClassFilter('5C')" id="filter-5C" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5C</button>
+          <button onclick="setClassFilter('5D')" id="filter-5D" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5D</button>
+          <button onclick="setClassFilter('5E')" id="filter-5E" class="filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg">5E</button>
+        </div>
+
+        <input id="searchInput" type="text" oninput="renderTeacherTable()" placeholder="搜尋學號或對話關鍵字..."
+          class="text-xs border-2 border-slate-200 rounded-lg px-3 py-1.5 w-56 focus:border-sky-500 focus:outline-none" />
+      </div>
+
+      <!-- 學生對話總表 -->
+      <div class="flex-1 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="py-2.5 px-3 w-20">班別</th>
+              <th class="py-2.5 px-3 w-28">學號</th>
+              <th class="py-2.5 px-3 w-36">最後更新</th>
+              <th class="py-2.5 px-3 text-center w-40">最新設計圖</th>
+              <th class="py-2.5 px-3">完整對話紀錄（學生 ⇄ 黎家盈）</th>
+            </tr>
+          </thead>
+          <tbody id="teacherTableBody" class="divide-y divide-slate-200">
+            <tr><td colspan="5" class="py-8 text-center text-slate-400">正在載入雲端紀錄...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 教師密碼驗證 Modal ================= -->
+  <div id="pwdModal" class="hidden fixed inset-0 bg-slate-950/75 flex items-center justify-center p-4 z-50">
+    <div class="bg-white text-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6">
+      <h3 class="text-lg font-bold mb-1">👩‍🏫 教師身分驗證</h3>
+      <p class="text-xs text-slate-500 mb-4">請輸入教師密碼以查看學生對話紀錄</p>
+      <input id="pwdInput" type="password" placeholder="請輸入密碼"
+        class="w-full rounded-xl border-2 border-slate-200 px-3.5 py-2.5 text-base mb-3 focus:border-sky-600 focus:outline-none"
+        onkeydown="if(event.key==='Enter') verifyTeacherPwd()" />
+      <p id="pwdError" class="hidden text-xs text-rose-600 font-bold mb-3">❌ 密碼錯誤，請重新輸入！</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeTeacherModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100">取消</button>
+        <button onclick="verifyTeacherPwd()" class="px-4 py-2 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white">進入教師介面</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GAS 網址設定 Modal ================= -->
+  <div id="gasModal" class="hidden fixed inset-0 bg-slate-950/75 flex items-center justify-center p-4 z-50">
+    <div class="bg-white text-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6">
+      <h3 class="text-lg font-bold mb-1">⚙️ 設定 Google Apps Script 網頁應用程式網址</h3>
+      <p class="text-xs text-slate-500 mb-3">請貼上已部署為「網頁應用程式（所有人可存取）」、以 <code>/exec</code> 結尾的網址：</p>
+      <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+        class="w-full rounded-xl border-2 border-slate-200 px-3.5 py-2.5 text-sm mb-4 focus:border-sky-600 focus:outline-none" />
+      <div class="flex justify-end gap-2">
+        <button onclick="document.getElementById('gasModal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100">關閉</button>
+        <button onclick="saveGasUrl()" class="px-4 py-2 rounded-xl text-sm font-bold bg-sky-600 hover:bg-sky-700 text-white">儲存網址</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 設計圖放大檢視 Modal ================= -->
+  <div id="imgLightbox" class="hidden fixed inset-0 bg-slate-950/85 flex items-center justify-center p-4 z-50" onclick="this.classList.add('hidden')">
+    <div class="bg-white rounded-2xl p-3 max-w-3xl w-full max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 mb-2 border-b">
+        <h4 id="lightboxCaption" class="font-bold text-slate-800 text-sm">學生設計圖</h4>
+        <button onclick="document.getElementById('imgLightbox').classList.add('hidden')" class="text-xs bg-slate-800 text-white px-3 py-1 rounded-lg font-bold">✕ 關閉</button>
+      </div>
+      <img id="lightboxImg" src="" alt="設計圖放大" class="max-h-[75vh] object-contain mx-auto rounded-lg" />
+    </div>
+  </div>
+
+  <script>
+    /******************************************************************
+     * 1. 系統設定（部署新 GAS 後，請把 /exec 網址貼於 DEFAULT_GAS_URL）
+     ******************************************************************/
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzRXHWVmaOumkdSiGVSetJOMgXvCvexkkGqNN7XlDyTMyA6udAT7836oUNMTnImd3_t/exec";
+    const GAS_URL_KEY = "lai_water_rocket_gas_url_v1";
+    const TEACHER_PWD = "wisdom2668";
+
+    let currentClass = "";
+    let currentStudentId = "";
+    let chatHistory = [];
+    let pendingVisionBase64 = "";   // 高清版（800px，供 Qwen-VL 判讀設計圖文字與單位）
+    let pendingThumbBase64 = "";    // 壓縮版（<40KB，存入 Google Sheet）
+
+    let teacherRecords = [];
+    let currentClassFilter = "ALL";
+    let autoRefreshTimer = null;
+
+    // 初始化學號 1 - 34
+    const idSelect = document.getElementById("studentIdSelect");
+    for (let i = 1; i <= 34; i++) {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `${i} 號`;
+      idSelect.appendChild(opt);
+    }
+
+    function getGasUrl() {
+      return localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL;
+    }
+
+    function isValidGasUrl(url) {
+      return typeof url === "string" && url.startsWith("https://script.google.com/macros/s/") && url.endsWith("/exec");
+    }
+
+    /******************************************************************
+     * 2. 畫面切換（入口 / 學生登入 / 學生對話 / 教師後台）
+     ******************************************************************/
+    function hideAllViews() {
+      ["roleView", "studentLoginView", "studentChatView", "teacherView"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+    }
+
+    function backToRoleView() {
+      if (autoRefreshTimer) toggleAutoRefresh();
+      hideAllViews();
+      document.getElementById("roleView").classList.remove("hidden");
+    }
+
+    function openStudentLogin() {
+      hideAllViews();
+      document.getElementById("studentLoginView").classList.remove("hidden");
+    }
+
+    function startStudentChat() {
+      const cls = document.getElementById("classSelect").value;
+      const sid = document.getElementById("studentIdSelect").value;
+      if (!cls || !sid) {
+        alert("請先選擇你的班別和學號！");
+        return;
+      }
+
+      currentClass = cls;
+      currentStudentId = sid;
+      chatHistory = [];
+      clearPendingPhoto();
+
+      document.getElementById("studentBadge").textContent = `${currentClass} 班 ${currentStudentId} 號`;
+      hideAllViews();
+      document.getElementById("studentChatView").classList.remove("hidden");
+
+      const container = document.getElementById("chatContainer");
+      container.innerHTML = "";
+      appendAstronautBubble(`哈囉，${currentClass} 班 ${currentStudentId} 號同學！我是太空人黎家盈👩‍🚀。剛從太空站連線給你！想檢查水火箭設計圖、改良試飛，還是問太空知識都可以喔！`);
+    }
+
+    function logoutStudent() {
+      currentClass = "";
+      currentStudentId = "";
+      chatHistory = [];
+      clearPendingPhoto();
+      backToRoleView();
+    }
+
+    /******************************************************************
+     * 3. 學生設計圖選取與雙規格壓縮（清晰讀圖版 + 試算表存檔版）
+     ******************************************************************/
+    function handleChatPhotoSelected(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          // 1) 視覺識別清晰版 (最長邊 850px)
+          pendingVisionBase64 = resizeImage(img, 850, 0.72);
+
+          // 2) Google Sheet 儲存縮圖版 (< 40KB)
+          let q = 0.55;
+          let thumb = resizeImage(img, 480, q);
+          while (thumb.length > 40000 && q > 0.2) {
+            q -= 0.1;
+            thumb = resizeImage(img, 420, q);
+          }
+          pendingThumbBase64 = thumb;
+
+          document.getElementById("photoPreviewImg").src = pendingThumbBase64;
+          document.getElementById("photoPreviewBar").classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resizeImage(img, maxDim, quality) {
+      let w = img.width, h = img.height;
+      if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+      else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      return canvas.toDataURL("image/jpeg", quality);
+    }
+
+    function clearPendingPhoto() {
+      pendingVisionBase64 = "";
+      pendingThumbBase64 = "";
+      document.getElementById("chatPhotoInput").value = "";
+      document.getElementById("photoPreviewImg").src = "";
+      document.getElementById("photoPreviewBar").classList.add("hidden");
+    }
+
+    /******************************************************************
+     * 4. 發送訊息與接收黎家盈回覆
+     ******************************************************************/
+    async function sendMessage() {
+      const inputEl = document.getElementById("userInput");
+      let text = inputEl.value.trim();
+      const visionImg = pendingVisionBase64;
+      const thumbImg = pendingThumbBase64;
+
+      if (!text && !visionImg) return;
+      if (!text && visionImg) {
+        text = "黎家盈，請幫我檢查這張水火箭設計圖！";
+      }
+
+      const gasUrl = getGasUrl();
+      if (!isValidGasUrl(gasUrl)) {
+        appendErrorBubble("❌ Error：尚未設定有效的 GAS 網頁應用程式網址（/exec），請老師先到教師介面設定。");
+        return;
+      }
+
+      inputEl.value = "";
+      clearPendingPhoto();
+      setSendingState(true, Boolean(visionImg));
+      appendStudentBubble(text, thumbImg);
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "chat",
+            className: currentClass,
+            studentId: currentStudentId,
+            message: text,
+            imageBase64: visionImg || "",
+            thumbBase64: thumbImg || "",
+            history: chatHistory
+          })
+        });
+
+        const data = await res.json();
+        if (data.status !== "success") {
+          throw new Error(data.message || "後端 API 回應錯誤");
+        }
+
+        chatHistory = data.updatedHistory || chatHistory;
+        appendAstronautBubble(data.reply);
+      } catch (err) {
+        const msg = String(err.message || err);
+        appendErrorBubble(msg.includes("Error") ? ("❌ " + msg) : ("❌ Error：" + msg));
+      } finally {
+        setSendingState(false, false);
+      }
+    }
+
+    function setSendingState(isLoading, isPhoto) {
+      const btn = document.getElementById("sendBtn");
+      const input = document.getElementById("userInput");
+      const photoBtn = document.getElementById("photoBtn");
+      btn.disabled = isLoading;
+      input.disabled = isLoading;
+      photoBtn.disabled = isLoading;
+      btn.textContent = isLoading ? (isPhoto ? "檢視圖中..." : "連線中...") : "發送 ➔";
+    }
+
+    function appendStudentBubble(text, imgSrc = "") {
+      const container = document.getElementById("chatContainer");
+      const div = document.createElement("div");
+      div.className = "flex justify-end";
+      const imgHtml = imgSrc
+        ? `<img src="${imgSrc}" alt="水火箭設計圖" class="max-h-44 rounded-xl border border-sky-300/50 bg-white mb-2 object-contain" />`
+        : "";
+      div.innerHTML = `
+        <div class="bg-sky-600 text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-[82%] shadow-md">
+          ${imgHtml}
+          <p class="text-sm md:text-base leading-relaxed whitespace-pre-wrap">${escapeHtml(text)}</p>
+        </div>`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendAstronautBubble(replyText) {
+      const container = document.getElementById("chatContainer");
+      const div = document.createElement("div");
+      div.className = "flex items-start gap-2.5";
+      div.innerHTML = `
+        <div class="w-9 h-9 rounded-full bg-indigo-700 border border-sky-400/50 flex items-center justify-center text-lg shrink-0 mt-0.5">👩‍🚀</div>
+        <div class="bg-slate-800/95 border border-sky-500/30 text-slate-100 rounded-2xl rounded-tl-none px-4 py-3 max-w-[84%] shadow-md">
+          <p class="text-[11px] font-bold text-sky-300 mb-1">黎家盈・太空站即時回覆</p>
+          <p class="text-sm md:text-base leading-relaxed whitespace-pre-wrap">${escapeHtml(replyText)}</p>
+        </div>`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendErrorBubble(msg) {
+      const container = document.getElementById("chatContainer");
+      const div = document.createElement("div");
+      div.className = "text-center text-xs font-bold text-rose-200 bg-rose-950/90 border border-rose-500/60 py-2.5 px-4 rounded-xl";
+      div.textContent = msg;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    /******************************************************************
+     * 5. 廣東話語音輸入 (STT)
+     ******************************************************************/
+    let recognition = null;
+    let isRecording = false;
+    if ("webkitSpeechRecognition" in window || "SpeechRecognition" in window) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRec();
+      recognition.lang = "zh-HK";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onresult = (e) => {
+        const inputEl = document.getElementById("userInput");
+        inputEl.value = (inputEl.value ? inputEl.value + " " : "") + e.results[0][0].transcript;
+      };
+      recognition.onend = () => stopMicUI();
+      recognition.onerror = () => stopMicUI();
+    }
+
+    function toggleSpeech() {
+      if (!recognition) {
+        alert("此瀏覽器不支援語音輸入，請直接打字或上傳設計圖。");
+        return;
+      }
+      if (isRecording) { recognition.stop(); stopMicUI(); }
+      else {
+        isRecording = true;
+        recognition.start();
+        document.getElementById("micBtn").classList.add("pulse-mic", "bg-rose-600", "text-white");
+        document.getElementById("micLabel").textContent = "聆聽中";
+      }
+    }
+
+    function stopMicUI() {
+      isRecording = false;
+      document.getElementById("micBtn").classList.remove("pulse-mic", "bg-rose-600", "text-white");
+      document.getElementById("micLabel").textContent = "語音";
+    }
+
+    /******************************************************************
+     * 6. 教師介面：密碼驗證、讀取紀錄與即時篩選
+     ******************************************************************/
+    function openTeacherModal() {
+      document.getElementById("pwdInput").value = "";
+      document.getElementById("pwdError").classList.add("hidden");
+      document.getElementById("pwdModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("pwdInput").focus(), 100);
+    }
+
+    function closeTeacherModal() {
+      document.getElementById("pwdModal").classList.add("hidden");
+    }
+
+    function verifyTeacherPwd() {
+      if (document.getElementById("pwdInput").value.trim() === TEACHER_PWD) {
+        closeTeacherModal();
+        hideAllViews();
+        document.getElementById("teacherView").classList.remove("hidden");
+        fetchTeacherRecords();
+      } else {
+        document.getElementById("pwdError").classList.remove("hidden");
+      }
+    }
+
+    function openGasConfigModal() {
+      document.getElementById("gasUrlInput").value = getGasUrl();
+      document.getElementById("gasModal").classList.remove("hidden");
+    }
+
+    function saveGasUrl() {
+      const url = document.getElementById("gasUrlInput").value.trim();
+      if (url) localStorage.setItem(GAS_URL_KEY, url);
+      else localStorage.removeItem(GAS_URL_KEY);
+      document.getElementById("gasModal").classList.add("hidden");
+      fetchTeacherRecords();
+    }
+
+    function toggleAutoRefresh() {
+      const btn = document.getElementById("autoRefreshBtn");
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+        btn.textContent = "⏱️ 自動刷新：關";
+        btn.className = "text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-2 rounded-lg font-bold transition";
+      } else {
+        fetchTeacherRecords();
+        autoRefreshTimer = setInterval(fetchTeacherRecords, 15000);
+        btn.textContent = "🟢 自動刷新：每 15 秒";
+        btn.className = "text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-bold shadow-sm transition";
+      }
+    }
+
+    async function fetchTeacherRecords() {
+      const badge = document.getElementById("syncStatusBadge");
+      const tbody = document.getElementById("teacherTableBody");
+      const gasUrl = getGasUrl();
+
+      if (!isValidGasUrl(gasUrl)) {
+        badge.textContent = "⚠️ 尚未設定 GAS 網址";
+        badge.className = "text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full";
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-amber-700 font-bold">請先點擊右上角「⚙️ 設定 GAS 網址」，貼上已部署的 /exec 網址。</td></tr>`;
+        return;
+      }
+
+      badge.textContent = "雲端同步中...";
+      try {
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "getTeacherData", password: TEACHER_PWD })
+        });
+        const data = await res.json();
+        if (data.status !== "success") throw new Error(data.message || "讀取失敗");
+
+        teacherRecords = data.records || [];
+        badge.textContent = `☁️ 已同步 (${new Date().toLocaleTimeString("zh-HK", { hour12: false })})`;
+        badge.className = "text-xs font-bold bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full";
+        renderTeacherTable();
+      } catch (err) {
+        badge.textContent = "❌ 同步失敗";
+        badge.className = "text-xs font-bold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full";
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-rose-600 font-bold">Error：${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function setClassFilter(cls) {
+      currentClassFilter = cls;
+      document.querySelectorAll(".filter-btn").forEach(b => {
+        b.className = "filter-btn bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg";
+      });
+      const active = document.getElementById(`filter-${cls}`);
+      if (active) active.className = "filter-btn bg-sky-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg";
+      renderTeacherTable();
+    }
+
+    function renderTeacherTable() {
+      const keyword = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      let filtered = teacherRecords.slice();
+
+      if (currentClassFilter !== "ALL") {
+        filtered = filtered.filter(r => r.className === currentClassFilter);
+      }
+      if (keyword) {
+        filtered = filtered.filter(r =>
+          String(r.studentId).includes(keyword) ||
+          String(r.readableLog || "").toLowerCase().includes(keyword)
+        );
+      }
+
+      filtered.sort((a, b) => a.className !== b.className ? a.className.localeCompare(b.className) : a.studentId - b.studentId);
+
+      // 更新統計
+      let totalMsgs = 0, drawingCount = 0;
+      filtered.forEach(r => {
+        totalMsgs += Number(r.messageCount || 0);
+        if (r.latestDrawing && r.latestDrawing.startsWith("data:image")) drawingCount++;
+      });
+      document.getElementById("statStudents").textContent = `${filtered.length} 人`;
+      document.getElementById("statMessages").textContent = `${totalMsgs} 次`;
+      document.getElementById("statDrawings").textContent = `${drawingCount} 人`;
+
+      const tbody = document.getElementById("teacherTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">目前沒有符合條件的學生對話紀錄。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const hasImg = r.latestDrawing && r.latestDrawing.startsWith("data:image");
+        const imgCell = hasImg
+          ? `<img src="${r.latestDrawing}" alt="設計圖" onclick="openLightbox('${escapeHtml(r.className)} 班 ${r.studentId} 號設計圖', this.src)"
+               class="w-28 h-20 object-contain mx-auto rounded-lg border-2 border-indigo-200 bg-white cursor-pointer hover:scale-105 transition" />`
+          : `<span class="text-xs text-slate-400">未上傳</span>`;
+
+        const historyHtml = (r.history || []).map(h => `
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 mb-2">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+              <span class="font-bold text-sky-800">學生：${escapeHtml(h.user)}</span>
+              <span>${escapeHtml(h.time || "")}</span>
+            </div>
+            ${h.visionSummary ? `<div class="text-[11px] bg-indigo-50 text-indigo-800 rounded px-2 py-1 mb-1">🖼️ 設計圖判讀：${escapeHtml(h.visionSummary)}</div>` : ""}
+            <div class="text-xs text-slate-700 pl-2 border-l-2 border-indigo-500 whitespace-pre-wrap">👩‍🚀 黎家盈：${escapeHtml(h.reply)}</div>
+          </div>`).join("");
+
+        return `
+          <tr class="hover:bg-slate-50/70 align-top">
+            <td class="py-3 px-3 font-bold text-sky-700">${escapeHtml(r.className)}</td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-800">${r.studentId} 號</div>
+              <div class="text-[11px] text-slate-400">共 ${r.messageCount} 次對話</div>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-500">${escapeHtml(r.timestamp)}</td>
+            <td class="py-3 px-3 text-center">${imgCell}</td>
+            <td class="py-3 px-3">${historyHtml || "<span class='text-xs text-slate-400'>無紀錄</span>"}</td>
+          </tr>`;
+      }).join("");
+    }
+
+    function openLightbox(caption, src) {
+      document.getElementById("lightboxCaption").textContent = caption;
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("imgLightbox").classList.remove("hidden");
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
