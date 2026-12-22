@@ -93,6 +93,115 @@
     .space-scroll::-webkit-scrollbar-thumb:hover {
       background: rgba(125, 211, 252, 0.5);
     }
+
+    /* ================= 黎家盈視訊通話舞台與角色動作 ================= */
+    .lai-character-img {
+      transform-origin: 50% 82%;
+      will-change: transform;
+      transition: filter 0.3s ease;
+    }
+
+    /* 1) 待機狀態：太空微重力漂浮 + 輕微呼吸起伏 */
+    @keyframes lai-idle-float {
+      0%, 100% { transform: translateY(0px) scaleY(1) rotate(0deg); }
+      50% { transform: translateY(-7px) scaleY(1.018) rotate(0.6deg); }
+    }
+    #laiCharacterRig[data-state="idle"] .lai-character-img {
+      animation: lai-idle-float 4.2s ease-in-out infinite;
+    }
+
+    /* 2) 思考／檢視設計圖狀態：微傾頭、專注前傾 */
+    @keyframes lai-thinking-sway {
+      0%, 100% { transform: translateY(-2px) rotate(-3.5deg) scale(1.025); }
+      50% { transform: translateY(-6px) rotate(2.5deg) scale(1.035); }
+    }
+    #laiCharacterRig[data-state="thinking"] .lai-character-img {
+      animation: lai-thinking-sway 2.1s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.35));
+    }
+
+    /* 3) 說話狀態（與廣東話 TTS 同步）：自然輕快點頭與微幅律動 */
+    @keyframes lai-speaking-nod {
+      0%, 100% { transform: translateY(0px) scale(1.02) rotate(0deg); }
+      25% { transform: translateY(-6px) scale(1.045, 1.03) rotate(-1.8deg); }
+      50% { transform: translateY(-1px) scale(1.025, 0.99) rotate(1.4deg); }
+      75% { transform: translateY(-5px) scale(1.04, 1.025) rotate(1.8deg); }
+    }
+    #laiCharacterRig[data-state="speaking"] .lai-character-img {
+      animation: lai-speaking-nod 0.56s ease-in-out infinite;
+      filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.45));
+    }
+
+    /* 4) 開心鼓勵狀態：輕快雙跳與擺動 */
+    @keyframes lai-happy-bounce {
+      0% { transform: translateY(0px) scale(1) rotate(0deg); }
+      22% { transform: translateY(-15px) scale(1.06, 1.04) rotate(-4deg); }
+      45% { transform: translateY(-2px) scale(1.02, 0.97) rotate(2.5deg); }
+      68% { transform: translateY(-10px) scale(1.05, 1.03) rotate(3.5deg); }
+      100% { transform: translateY(0px) scale(1) rotate(0deg); }
+    }
+    #laiCharacterRig[data-state="happy"] .lai-character-img {
+      animation: lai-happy-bounce 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 2;
+      filter: drop-shadow(0 0 24px rgba(125, 211, 252, 0.55));
+    }
+
+    /* 說話時頭盔周圍音波光環 */
+    @keyframes voice-ring-expand {
+      0% { transform: scale(0.75); opacity: 0.72; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+    .lai-voice-ring {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #laiCharacterRig[data-state="speaking"] .lai-voice-ring {
+      animation: voice-ring-expand 1.35s ease-out infinite;
+    }
+    #laiCharacterRig[data-state="speaking"] .lai-voice-ring.ring-2 {
+      animation-delay: 0.45s;
+    }
+
+    /* 思考／檢視設計圖時的掃描光束 */
+    @keyframes scan-beam {
+      0% { top: 10%; opacity: 0; }
+      20% { opacity: 0.85; }
+      80% { opacity: 0.85; }
+      100% { top: 82%; opacity: 0; }
+    }
+    .lai-scan-beam {
+      display: none;
+    }
+    #laiCharacterRig[data-state="thinking"][data-scanning="true"] .lai-scan-beam {
+      display: block;
+      animation: scan-beam 1.6s ease-in-out infinite;
+    }
+
+    /* 從黎家盈口部彈出的對話泡泡動畫 */
+    @keyframes bubble-pop-mouth {
+      0% {
+        opacity: 0;
+        transform: translateY(36px) scale(0.22);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(-4px) scale(1.03);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0px) scale(1);
+      }
+    }
+    .mouth-bubble-pop {
+      transform-origin: 50% 100%;
+      animation: bubble-pop-mouth 0.42s cubic-bezier(0.22, 1.28, 0.36, 1) both;
+    }
+
+    /* 指向口部的小尖角 */
+    .speech-tail {
+      width: 16px;
+      height: 16px;
+      transform: rotate(45deg);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-sky-400/30">
@@ -210,26 +319,31 @@
       </div>
     </section>
 
-    <!-- ================= 畫面 2：學生太空對話介面 ================= -->
+    <!-- ================= 畫面 2：學生太空視訊對話介面 ================= -->
     <section id="studentChatView" class="hidden flex-1 flex flex-col max-w-4xl w-full mx-auto p-2 sm:p-4 h-screen max-h-[100dvh]">
       <div class="flex-1 flex flex-col orbital-panel rounded-3xl overflow-hidden">
 
         <!-- 頂部太空站通訊狀態列 -->
-        <header class="bg-slate-950/75 border-b border-slate-700/70 px-3.5 sm:px-5 py-3 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-3 min-w-0">
+        <header class="bg-slate-950/75 border-b border-slate-700/70 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
             <div class="relative shrink-0">
-              <div class="w-12 h-12 rounded-full bg-gradient-to-b from-sky-800/70 to-slate-950 border-2 border-sky-300/50 overflow-hidden shadow">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-b from-sky-800/70 to-slate-950 border-2 border-sky-300/50 overflow-hidden shadow">
                 <img src="./lai-avatar.png" alt="黎家盈" class="w-full h-full object-cover object-top" />
               </div>
-              <span class="w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-950 absolute bottom-0 right-0 pulse-dot"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950 absolute bottom-0 right-0 pulse-dot"></span>
             </div>
             <div class="min-w-0">
-              <h2 class="text-sm sm:text-base font-bold text-white leading-tight truncate">黎家盈（太空連線中）</h2>
+              <h2 class="text-sm sm:text-base font-bold text-white leading-tight truncate">黎家盈（天宮視訊通話中）</h2>
               <p id="studentSubTitle" class="text-[11px] sm:text-xs text-sky-300/90 truncate">香港預備太空人｜水火箭工程顧問</p>
             </div>
           </div>
 
           <div class="flex items-center justify-end flex-wrap gap-1.5 sm:gap-2 shrink-0">
+            <button id="historyToggleBtn" type="button" onclick="toggleHistoryDrawer()" title="展開或收合完整對話紀錄"
+              class="text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-700 text-sky-200 px-2.5 py-1.5 rounded-lg border border-sky-400/35 transition font-medium flex items-center gap-1.5">
+              <span>📜 紀錄</span>
+              <span id="historyCountBadge" class="bg-sky-500/30 text-sky-100 text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+            </button>
             <button id="ttsVoiceModeBtn" type="button" onclick="toggleTtsVoiceMode()" title="切換甜美廣東話女聲或裝置內建女聲"
               class="text-[11px] sm:text-xs bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 px-2.5 py-1.5 rounded-lg border border-sky-400/35 transition font-medium">
               ✨ 甜美女聲
@@ -245,13 +359,88 @@
           </div>
         </header>
 
-        <!-- 對話訊息區 -->
-        <div id="chatContainer" class="flex-1 p-3 sm:p-5 space-y-4 overflow-y-auto space-scroll bg-slate-950/25">
-          <!-- 對話氣泡由 JS 動態注入 -->
+        <!-- 中央主區域：天宮視訊對話舞台 + 可收合對話紀錄抽屜 -->
+        <div class="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+
+          <!-- 視訊舞台（透出 Three.js 3D 太空地球與星海） -->
+          <div id="laiVideoStage" class="flex-1 min-h-0 overflow-y-auto space-scroll flex flex-col justify-between items-center p-3 sm:p-4 gap-2 bg-[radial-gradient(circle_at_50%_58%,rgba(14,116,144,0.16),rgba(2,6,23,0.34)_72%)]">
+
+            <!-- 1) 口部彈出式對話泡泡 -->
+            <div id="laiSpeechBubble" class="relative z-10 w-full max-w-xl mx-auto bg-slate-900/92 border border-sky-400/45 text-slate-100 rounded-2xl px-4 py-3 shadow-2xl backdrop-blur-md transition-colors duration-200 mouth-bubble-pop">
+              <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                <span id="laiBubbleLabel" class="text-[11px] font-bold text-sky-300">黎家盈・天宮太空站即時回覆</span>
+                <button id="laiBubbleTtsBtn" type="button" class="text-[11px] bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-400/35 px-2.5 py-1 rounded-full transition font-medium flex items-center gap-1">
+                  🔊 聽黎家盈講
+                </button>
+              </div>
+              <div class="max-h-32 sm:max-h-40 overflow-y-auto space-scroll pr-1 flex items-start gap-2.5">
+                <div id="laiBubbleWave" class="hidden flex items-end gap-0.5 h-4 shrink-0 mt-1" aria-hidden="true">
+                  <span class="w-1 h-full bg-sky-400 rounded-full signal-bar"></span>
+                  <span class="w-1 h-full bg-sky-300 rounded-full signal-bar"></span>
+                  <span class="w-1 h-full bg-sky-400 rounded-full signal-bar"></span>
+                  <span class="w-1 h-full bg-sky-200 rounded-full signal-bar"></span>
+                </div>
+                <p id="laiSpeechText" class="text-sm sm:text-base leading-relaxed whitespace-pre-wrap flex-1"></p>
+              </div>
+              <!-- 指向黎家盈口部的小尖角 -->
+              <div id="laiSpeechTail" class="absolute -bottom-2 left-1/2 -translate-x-1/2 speech-tail bg-slate-900 border-r border-b border-sky-400/45"></div>
+            </div>
+
+            <!-- 2) 中央放大黎家盈角色舞台（含 4 種動作與掃描／音波特效） -->
+            <div id="laiCharacterRig" data-state="idle" data-scanning="false" onclick="triggerLaiInteract()" title="點一下黎家盈打招呼"
+              class="relative z-10 flex flex-col items-center justify-center my-auto cursor-pointer select-none group">
+              <div class="relative flex items-center justify-center">
+                <!-- 說話音波光環 -->
+                <div class="lai-voice-ring absolute w-32 h-32 sm:w-44 sm:h-44 rounded-full border-2 border-sky-400/65"></div>
+                <div class="lai-voice-ring ring-2 absolute w-32 h-32 sm:w-44 sm:h-44 rounded-full border border-cyan-300/50"></div>
+                <!-- 柔和背光 -->
+                <div class="absolute w-40 h-40 sm:w-52 sm:h-52 rounded-full bg-sky-500/12 blur-xl pointer-events-none"></div>
+                <!-- 角色半身像 -->
+                <div class="relative overflow-hidden px-4 pt-1">
+                  <img id="laiCharacterImg" src="./lai-avatar.png" alt="香港預備太空人 黎家盈"
+                    class="lai-character-img h-36 sm:h-48 md:h-56 w-auto object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)]" />
+                  <!-- 檢視設計圖掃描光束 -->
+                  <div class="lai-scan-beam absolute left-2 right-2 h-1 bg-gradient-to-r from-transparent via-cyan-300 to-transparent shadow-[0_0_14px_#38bdf8] rounded-full pointer-events-none"></div>
+                </div>
+              </div>
+              <span id="laiStateTag" class="mt-1 text-[11px] font-medium px-3 py-0.5 rounded-full bg-slate-900/85 border border-sky-400/30 text-sky-200 shadow transition">
+                ✨ 天宮連線待命中（點我互動）
+              </span>
+            </div>
+
+            <!-- 3) 學生最新發言精簡條 -->
+            <div id="latestStudentBar" class="hidden relative z-10 w-full max-w-xl mx-auto bg-sky-950/80 border border-sky-400/30 rounded-xl px-3 py-2 flex items-center justify-between gap-2.5 shadow-lg">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <div id="latestStudentThumbWrap" class="hidden relative shrink-0 cursor-pointer" onclick="openLightbox('我剛上傳的水火箭設計圖', document.getElementById('latestStudentThumb').src)">
+                  <img id="latestStudentThumb" src="" alt="設計圖縮圖" class="w-11 h-9 object-cover rounded-lg border border-sky-300/50 bg-white" />
+                  <span class="absolute -bottom-1 -right-1 bg-slate-950/90 text-[9px] text-white px-1 rounded">🔍</span>
+                </div>
+                <p id="latestStudentText" class="text-xs text-sky-100 truncate"></p>
+              </div>
+              <button type="button" onclick="toggleHistoryDrawer(true)" class="shrink-0 text-[11px] font-bold text-sky-300 hover:text-white bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/30 px-2.5 py-1 rounded-lg transition">
+                查看全部紀錄
+              </button>
+            </div>
+
+          </div>
+
+          <!-- 可收合完整對話紀錄抽屜（預設隱藏） -->
+          <div id="historyDrawer" class="hidden absolute inset-0 z-30 bg-slate-950/92 backdrop-blur-md flex flex-col">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-700/80 bg-slate-900/80 shrink-0">
+              <h3 class="text-xs sm:text-sm font-bold text-sky-200">📜 與黎家盈的完整對話紀錄</h3>
+              <button type="button" onclick="toggleHistoryDrawer(false)" class="text-xs bg-sky-600/85 hover:bg-sky-500 text-white px-3 py-1 rounded-lg font-bold transition">
+                ✕ 返回視訊對話
+              </button>
+            </div>
+            <div id="chatContainer" class="flex-1 p-3 sm:p-5 space-y-4 overflow-y-auto space-scroll">
+              <!-- 完整對話氣泡由 JS 動態注入 -->
+            </div>
+          </div>
+
         </div>
 
         <!-- 底部互動與快速提問區 -->
-        <div class="bg-slate-950/80 border-t border-slate-700/75 p-2.5 sm:p-3.5 space-y-2.5">
+        <div class="bg-slate-950/85 border-t border-slate-700/75 p-2.5 sm:p-3.5 space-y-2.5 shrink-0">
 
           <!-- 待傳送設計圖預覽 + 上傳前 4 項自檢提示 -->
           <div id="photoPreviewBar" class="hidden bg-slate-900/95 border border-sky-400/35 rounded-2xl p-2.5 sm:p-3">
@@ -488,7 +677,7 @@
     const TEACHER_PWD = "wisdom2668";
     const LAI_AVATAR_URL = "./lai-avatar.png";
 
-    const ROCKET_TEST_TEMPLATE = "你好！我們正在進行水火箭科學測試。第一次發射的設定是：載水量 ＿＿＿＿ 毫升、發射角度 ＿＿＿＿ 度，飛行距離為 ＿＿＿＿ 米。發射時出現了【 飛行距離太短 ／ 立即墜下 ／ 飛行路徑偏斜 ／ 結構鬆脫 】的問題。請從科學原理（例如反作用力、重心或空氣阻力）給我們 2 個改良方向提示，不用直接告訴我們答案。";
+    const ROCKET_TEST_TEMPLATE = "你好！我們正在進行水火箭科學測試。第一次發射的設定是：載水量 ＿＿＿＿ 毫升、發射角度 ＿＿＿＿ 度，飛行距離為 ＿＿＿＿ 米。發射時出現了【 飛行距離太短 ／ 立即墜下 ／ 飛行路徑偏斜 ／ 結構鬆脫 】的問題。請以列點方式給我們最少 3 個改良方向（先指出改良方法，再簡單講解科學原理，如反作用力、重心或空氣阻力），不用直接告訴我們標準數值。";
 
     let currentClass = "";
     let currentStudentId = "";
@@ -509,6 +698,19 @@
     let activeTtsAudio = null;
     let ttsPlaybackToken = 0;
     let cachedCantoneseVoice = null;
+
+    // 角色視訊舞台狀態機與互動語錄
+    let laiStateTimer = null;
+    let typewriterTimer = null;
+    let historyTurnCount = 0;
+    let currentStageReplyText = "";
+    let laiInteractIndex = 0;
+    const LAI_INTERACT_LINES = [
+      "哈囉小工程師！在天宮空間站看著地球好壯觀，你的水火箭設計圖畫好未呀？",
+      "小貼士：問我改良建議時，我會列點分享最少 3 個改良方向同科學原理，幫你一步步優化！",
+      "香港研發嘅「天韻相機」好犀利㗎！你哋做好實驗紀錄，將來都可以成為太空科學家！",
+      "每次試飛後記得量度載水量、發射角度同飛行距離，再返嚟同我討論呀！"
+    ];
 
     // 初始化學號 1 - 34
     const idSelect = document.getElementById("studentIdSelect");
@@ -889,7 +1091,10 @@
     }
 
     function backToRoleView() {
+      stopTypewriter();
       stopSpeechSynthesis();
+      toggleHistoryDrawer(false);
+      setLaiState("idle");
       if (autoRefreshTimer) toggleAutoRefresh();
       hideAllViews();
       document.getElementById("roleView").classList.remove("hidden");
@@ -908,11 +1113,16 @@
         return;
       }
 
+      stopTypewriter();
       stopSpeechSynthesis();
       currentClass = cls;
       currentStudentId = sid;
       chatHistory = [];
+      historyTurnCount = 0;
+      updateHistoryBadge();
+      toggleHistoryDrawer(false);
       clearPendingPhoto();
+      resetLatestStudentBar();
       document.getElementById("templateHintBar").classList.add("hidden");
 
       document.getElementById("studentBadge").textContent = `${currentClass} 班 ${currentStudentId} 號`;
@@ -923,18 +1133,30 @@
 
       const container = document.getElementById("chatContainer");
       container.innerHTML = "";
-      appendAstronautBubble(
-        `哈囉，${currentClass} 班 ${currentStudentId} 號同學！我是太空人黎家盈。剛從天宮空間站連線給你！你可以點下方「快速提問」或上傳設計圖，跟我一起研究水火箭喔！`,
-        false
-      );
+      const welcomeText = `哈囉，${currentClass} 班 ${currentStudentId} 號同學！我是太空人黎家盈。剛從天宮空間站連線給你！你可以點下方「快速提問」或上傳設計圖，跟我一起研究水火箭喔！`;
+      appendAstronautBubble(welcomeText, false);
+      setLaiState("happy", { durationMs: 2000 });
+      showStageBubble({
+        label: "黎家盈・天宮太空站即時連線",
+        text: welcomeText,
+        mode: "normal",
+        typewriter: true,
+        autoSpeak: autoTtsEnabled
+      });
     }
 
     function logoutStudent() {
+      stopTypewriter();
       stopSpeechSynthesis();
+      toggleHistoryDrawer(false);
+      resetLatestStudentBar();
       currentClass = "";
       currentStudentId = "";
       chatHistory = [];
+      historyTurnCount = 0;
+      updateHistoryBadge();
       clearPendingPhoto();
+      setLaiState("idle");
       document.getElementById("templateHintBar").classList.add("hidden");
       backToRoleView();
     }
@@ -1128,6 +1350,10 @@
       btn.className = "text-[11px] bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-400/35 px-2.5 py-1 rounded-full transition font-medium flex items-center gap-1";
     }
 
+    function isAnyTtsPlaying() {
+      return Boolean(activeTtsAudio) || ("speechSynthesis" in window && window.speechSynthesis.speaking);
+    }
+
     function stopSpeechSynthesis() {
       ttsPlaybackToken++;
       if (activeTtsAudio) {
@@ -1146,6 +1372,10 @@
       if (activeTtsBtn) {
         resetTtsButtonUI(activeTtsBtn);
         activeTtsBtn = null;
+      }
+      const rig = document.getElementById("laiCharacterRig");
+      if (!isSending && rig && rig.dataset.state === "speaking") {
+        setLaiState("idle");
       }
     }
 
@@ -1184,14 +1414,18 @@
 
     function speakWithDeviceFemaleVoice(spoken, token, btnEl, isAutoTrigger = false) {
       if (!("speechSynthesis" in window)) {
-        if (token === ttsPlaybackToken && activeTtsBtn === btnEl) {
-          resetTtsButtonUI(btnEl);
-          activeTtsBtn = null;
+        if (token === ttsPlaybackToken) {
+          if (activeTtsBtn === btnEl) {
+            resetTtsButtonUI(btnEl);
+            activeTtsBtn = null;
+          }
+          if (!isSending) setLaiState("idle");
         }
         if (!isAutoTrigger) alert("此瀏覽器暫不支援語音朗讀功能。");
         return;
       }
 
+      setLaiState("speaking");
       const utterance = new SpeechSynthesisUtterance(spoken);
       utterance.lang = "zh-HK";
       utterance.rate = 1.02;
@@ -1200,18 +1434,18 @@
       const voice = cachedCantoneseVoice || pickCantoneseVoice();
       if (voice) utterance.voice = voice;
 
-      utterance.onend = () => {
-        if (token === ttsPlaybackToken && activeTtsBtn === btnEl) {
-          resetTtsButtonUI(btnEl);
-          activeTtsBtn = null;
+      const finishDeviceSpeech = () => {
+        if (token === ttsPlaybackToken) {
+          if (activeTtsBtn === btnEl) {
+            resetTtsButtonUI(btnEl);
+            activeTtsBtn = null;
+          }
+          if (!isSending) setLaiState("idle");
         }
       };
-      utterance.onerror = () => {
-        if (token === ttsPlaybackToken && activeTtsBtn === btnEl) {
-          resetTtsButtonUI(btnEl);
-          activeTtsBtn = null;
-        }
-      };
+
+      utterance.onend = finishDeviceSpeech;
+      utterance.onerror = finishDeviceSpeech;
 
       window.speechSynthesis.speak(utterance);
     }
@@ -1237,9 +1471,11 @@
             resetTtsButtonUI(btnEl);
             activeTtsBtn = null;
           }
+          if (!isSending) setLaiState("idle");
           return;
         }
 
+        setLaiState("speaking");
         const q = encodeURIComponent(chunks[idx]);
         const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-HK&q=${q}`;
         const audio = new Audio();
@@ -1268,9 +1504,7 @@
     }
 
     function speakReply(rawText, btnEl, isAutoTrigger = false) {
-      const isCurrentlyPlayingThis =
-        activeTtsBtn === btnEl &&
-        (Boolean(activeTtsAudio) || ("speechSynthesis" in window && window.speechSynthesis.speaking));
+      const isCurrentlyPlayingThis = activeTtsBtn === btnEl && isAnyTtsPlaying();
 
       stopSpeechSynthesis();
       if (isCurrentlyPlayingThis) return;
@@ -1285,12 +1519,215 @@
         btnEl.className = "text-[11px] bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 border border-rose-400/50 px-2.5 py-1 rounded-full transition font-bold flex items-center gap-1";
       }
 
+      setLaiState("speaking");
       const voice = cachedCantoneseVoice || pickCantoneseVoice();
       if (ttsVoiceMode === "sweet" && !isNeuralCantoneseFemaleVoice(voice)) {
         playCloudCantoneseFemale(spoken, myToken, btnEl, isAutoTrigger);
       } else {
         speakWithDeviceFemaleVoice(spoken, myToken, btnEl, isAutoTrigger);
       }
+    }
+
+    /******************************************************************
+     * 6B. 天宮視訊舞台：角色 4 種動作狀態機、口部彈出泡泡與歷史抽屜
+     ******************************************************************/
+    function setLaiState(state, options = {}) {
+      const rig = document.getElementById("laiCharacterRig");
+      const tag = document.getElementById("laiStateTag");
+      if (!rig || !tag) return;
+
+      if (laiStateTimer) {
+        clearTimeout(laiStateTimer);
+        laiStateTimer = null;
+      }
+
+      const scanning = Boolean(options.scanning);
+      rig.dataset.state = state;
+      rig.dataset.scanning = scanning ? "true" : "false";
+
+      if (state === "thinking") {
+        tag.textContent = scanning
+          ? "🔍 正在掃描檢視水火箭設計圖..."
+          : "🛰️ 天宮訊號接收中，正在思考...";
+        tag.className = "mt-1 text-[11px] font-bold px-3 py-0.5 rounded-full bg-amber-950/85 border border-amber-400/45 text-amber-200 shadow transition";
+      } else if (state === "speaking") {
+        tag.textContent = "🎙️ 黎家盈正用廣東話同你講解中...";
+        tag.className = "mt-1 text-[11px] font-bold px-3 py-0.5 rounded-full bg-sky-900/90 border border-sky-300/60 text-sky-100 shadow transition";
+      } else if (state === "happy") {
+        tag.textContent = "🌟 收到啦！一齊動手研究水火箭！";
+        tag.className = "mt-1 text-[11px] font-bold px-3 py-0.5 rounded-full bg-emerald-950/85 border border-emerald-400/45 text-emerald-200 shadow transition";
+      } else {
+        tag.textContent = "✨ 天宮連線待命中（點我互動）";
+        tag.className = "mt-1 text-[11px] font-medium px-3 py-0.5 rounded-full bg-slate-900/85 border border-sky-400/30 text-sky-200 shadow transition";
+      }
+
+      if (options.durationMs && options.durationMs > 0) {
+        laiStateTimer = setTimeout(() => {
+          if (!isSending && !isAnyTtsPlaying()) {
+            setLaiState("idle");
+          }
+        }, options.durationMs);
+      }
+    }
+
+    function stopTypewriter() {
+      if (typewriterTimer) {
+        clearInterval(typewriterTimer);
+        typewriterTimer = null;
+      }
+    }
+
+    function showStageBubble({ label, text, mode = "normal", typewriter = false, autoSpeak = false }) {
+      const bubble = document.getElementById("laiSpeechBubble");
+      const tail = document.getElementById("laiSpeechTail");
+      const labelEl = document.getElementById("laiBubbleLabel");
+      const ttsBtn = document.getElementById("laiBubbleTtsBtn");
+      const waveEl = document.getElementById("laiBubbleWave");
+      const textEl = document.getElementById("laiSpeechText");
+      if (!bubble || !textEl) return;
+
+      stopTypewriter();
+      const fullText = String(text || "");
+      currentStageReplyText = fullText;
+
+      if (labelEl) {
+        labelEl.textContent = label || "黎家盈・天宮太空站即時回覆";
+      }
+
+      // 依模式切換泡泡與指向口部尖角配色
+      if (mode === "error") {
+        bubble.className = "relative z-10 w-full max-w-xl mx-auto bg-rose-950/95 border border-rose-500/70 text-rose-100 rounded-2xl px-4 py-3 shadow-2xl backdrop-blur-md transition-colors duration-200";
+        if (tail) tail.className = "absolute -bottom-2 left-1/2 -translate-x-1/2 speech-tail bg-rose-950 border-r border-b border-rose-500/70";
+        if (labelEl) labelEl.className = "text-[11px] font-bold text-rose-300";
+      } else if (mode === "thinking") {
+        bubble.className = "relative z-10 w-full max-w-xl mx-auto bg-slate-900/92 border border-amber-400/45 text-sky-100 rounded-2xl px-4 py-3 shadow-2xl backdrop-blur-md transition-colors duration-200";
+        if (tail) tail.className = "absolute -bottom-2 left-1/2 -translate-x-1/2 speech-tail bg-slate-900 border-r border-b border-amber-400/45";
+        if (labelEl) labelEl.className = "text-[11px] font-bold text-amber-300";
+      } else {
+        bubble.className = "relative z-10 w-full max-w-xl mx-auto bg-slate-900/92 border border-sky-400/45 text-slate-100 rounded-2xl px-4 py-3 shadow-2xl backdrop-blur-md transition-colors duration-200";
+        if (tail) tail.className = "absolute -bottom-2 left-1/2 -translate-x-1/2 speech-tail bg-slate-900 border-r border-b border-sky-400/45";
+        if (labelEl) labelEl.className = "text-[11px] font-bold text-sky-300";
+      }
+
+      // 重新觸發從黎家盈口部彈出的動畫
+      bubble.classList.remove("mouth-bubble-pop");
+      void bubble.offsetWidth;
+      bubble.classList.add("mouth-bubble-pop");
+
+      if (waveEl) {
+        waveEl.classList.toggle("hidden", mode !== "thinking");
+      }
+
+      if (ttsBtn) {
+        if (mode === "normal" && fullText) {
+          ttsBtn.classList.remove("hidden");
+          resetTtsButtonUI(ttsBtn);
+          ttsBtn.onclick = (e) => {
+            e.stopPropagation();
+            stopTypewriter();
+            textEl.textContent = fullText;
+            speakReply(fullText, ttsBtn);
+          };
+        } else {
+          ttsBtn.classList.add("hidden");
+        }
+      }
+
+      // 點擊泡泡可立即顯示完整文字
+      bubble.onclick = () => {
+        if (typewriterTimer) {
+          stopTypewriter();
+          textEl.textContent = fullText;
+        }
+      };
+
+      if (typewriter && fullText.length > 0) {
+        textEl.textContent = "";
+        const chars = Array.from(fullText);
+        let idx = 0;
+        const step = chars.length > 110 ? 2 : 1;
+        typewriterTimer = setInterval(() => {
+          idx = Math.min(idx + step, chars.length);
+          textEl.textContent = chars.slice(0, idx).join("");
+          if (idx >= chars.length) {
+            stopTypewriter();
+          }
+        }, 26);
+      } else {
+        textEl.textContent = fullText;
+      }
+
+      if (autoSpeak && mode === "normal" && fullText && ttsBtn) {
+        speakReply(fullText, ttsBtn, true);
+      }
+    }
+
+    function toggleHistoryDrawer(forceState) {
+      const drawer = document.getElementById("historyDrawer");
+      const btn = document.getElementById("historyToggleBtn");
+      if (!drawer) return;
+      const shouldOpen = typeof forceState === "boolean" ? forceState : drawer.classList.contains("hidden");
+      drawer.classList.toggle("hidden", !shouldOpen);
+
+      if (btn) {
+        btn.className = shouldOpen
+          ? "text-[11px] sm:text-xs bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1.5 rounded-lg border border-sky-300/60 transition font-bold flex items-center gap-1.5"
+          : "text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-700 text-sky-200 px-2.5 py-1.5 rounded-lg border border-sky-400/35 transition font-medium flex items-center gap-1.5";
+      }
+
+      if (shouldOpen) {
+        const container = document.getElementById("chatContainer");
+        if (container) container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    function updateHistoryBadge() {
+      const badge = document.getElementById("historyCountBadge");
+      if (badge) badge.textContent = String(historyTurnCount);
+    }
+
+    function updateLatestStudentBar(text, imgSrc = "") {
+      const bar = document.getElementById("latestStudentBar");
+      const thumbWrap = document.getElementById("latestStudentThumbWrap");
+      const thumbImg = document.getElementById("latestStudentThumb");
+      const textEl = document.getElementById("latestStudentText");
+      if (!bar || !textEl) return;
+
+      textEl.textContent = `🧑‍🚀 我：${text}`;
+      if (imgSrc && thumbWrap && thumbImg) {
+        thumbImg.src = imgSrc;
+        thumbWrap.classList.remove("hidden");
+      } else if (thumbWrap && thumbImg) {
+        thumbImg.src = "";
+        thumbWrap.classList.add("hidden");
+      }
+      bar.classList.remove("hidden");
+    }
+
+    function resetLatestStudentBar() {
+      const bar = document.getElementById("latestStudentBar");
+      const thumbWrap = document.getElementById("latestStudentThumbWrap");
+      const thumbImg = document.getElementById("latestStudentThumb");
+      const textEl = document.getElementById("latestStudentText");
+      if (bar) bar.classList.add("hidden");
+      if (thumbWrap) thumbWrap.classList.add("hidden");
+      if (thumbImg) thumbImg.src = "";
+      if (textEl) textEl.textContent = "";
+    }
+
+    function triggerLaiInteract() {
+      if (isSending) return;
+      const line = LAI_INTERACT_LINES[laiInteractIndex % LAI_INTERACT_LINES.length];
+      laiInteractIndex++;
+      stopSpeechSynthesis();
+      setLaiState("happy", { durationMs: 1900 });
+      showStageBubble({
+        label: "黎家盈・太空站小互動",
+        text: line,
+        mode: "normal",
+        typewriter: true,
+        autoSpeak: autoTtsEnabled
+      });
     }
 
     /******************************************************************
@@ -1311,19 +1748,42 @@
 
       const gasUrl = getGasUrl();
       if (!isValidGasUrl(gasUrl)) {
-        appendErrorBubble("❌ Error：尚未設定有效的 GAS 網頁應用程式網址（/exec），請老師先到教師介面設定。");
+        const errMsg = "❌ Error：尚未設定有效的 GAS 網頁應用程式網址（/exec），請老師先到教師介面設定。";
+        appendErrorBubble(errMsg);
+        showStageBubble({
+          label: "系統連線提示",
+          text: errMsg,
+          mode: "error",
+          typewriter: false,
+          autoSpeak: false
+        });
         return;
       }
 
+      stopTypewriter();
       stopSpeechSynthesis();
+      toggleHistoryDrawer(false);
       inputEl.value = "";
       inputEl.style.height = "auto";
       document.getElementById("templateHintBar").classList.add("hidden");
       clearPendingPhoto();
 
-      setSendingState(true, Boolean(visionImg));
+      const hasPhoto = Boolean(visionImg);
+      setSendingState(true, hasPhoto);
+      updateLatestStudentBar(text, thumbImg);
       appendStudentBubble(text, thumbImg);
-      showWaitingBubble(Boolean(visionImg));
+      showWaitingBubble(hasPhoto);
+
+      setLaiState("thinking", { scanning: hasPhoto });
+      showStageBubble({
+        label: hasPhoto ? "黎家盈・正在檢視水火箭設計圖" : "黎家盈・天宮訊號連線思考中",
+        text: hasPhoto
+          ? "收到你嘅設計圖啦！等我仔細核對一下 4 項設計標準..."
+          : "收到你嘅問題！等我喺天宮空間站幫你分析一下...",
+        mode: "thinking",
+        typewriter: false,
+        autoSpeak: false
+      });
 
       try {
         const res = await fetch(gasUrl, {
@@ -1346,12 +1806,34 @@
         }
 
         chatHistory = data.updatedHistory || chatHistory;
+        historyTurnCount = chatHistory.length;
+        updateHistoryBadge();
         removeWaitingBubble();
-        appendAstronautBubble(data.reply, autoTtsEnabled);
+        appendAstronautBubble(data.reply, false);
+
+        if (!autoTtsEnabled) {
+          setLaiState("happy", { durationMs: 2000 });
+        }
+        showStageBubble({
+          label: "黎家盈・天宮太空站即時回覆",
+          text: data.reply,
+          mode: "normal",
+          typewriter: true,
+          autoSpeak: autoTtsEnabled
+        });
       } catch (err) {
         removeWaitingBubble();
-        const msg = String(err.message || err);
-        appendErrorBubble(msg.includes("Error") ? ("❌ " + msg) : ("❌ Error：" + msg));
+        setLaiState("idle");
+        const rawMsg = String(err.message || err);
+        const finalErr = rawMsg.includes("Error") ? ("❌ " + rawMsg) : ("❌ Error：" + rawMsg);
+        appendErrorBubble(finalErr);
+        showStageBubble({
+          label: "天宮通訊異常",
+          text: finalErr,
+          mode: "error",
+          typewriter: false,
+          autoSpeak: false
+        });
       } finally {
         setSendingState(false, false);
       }
