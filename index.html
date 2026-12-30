@@ -202,6 +202,69 @@
       height: 16px;
       transform: rotate(45deg);
     }
+
+    /* ================= 無障礙大字體模式 & 科學關鍵詞高亮 ================= */
+    body.large-text-mode #laiSpeechText {
+      font-size: 1.25rem !important;
+      line-height: 1.75 !important;
+      letter-spacing: 0.02em;
+    }
+    body.large-text-mode #userInput {
+      font-size: 1.125rem !important;
+      line-height: 1.6 !important;
+    }
+    body.large-text-mode #chatContainer p,
+    body.large-text-mode #latestStudentText,
+    body.large-text-mode #lightboxAnnDetailText {
+      font-size: 1.08rem !important;
+      line-height: 1.65 !important;
+    }
+
+    .kw-highlight {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      border-bottom: 1.5px solid rgba(125, 211, 252, 0.65);
+      border-radius: 0.35rem;
+      padding: 0 0.28rem;
+      font-weight: 700;
+    }
+    .kw-ok {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.22);
+      color: #a7f3d0;
+      border-radius: 0.35rem;
+      padding: 0 0.25rem;
+      font-weight: 700;
+    }
+    .kw-missing {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.24);
+      color: #fde68a;
+      border-radius: 0.35rem;
+      padding: 0 0.25rem;
+      font-weight: 700;
+    }
+
+    /* ================= 設計圖圖上互動標記（✅ / ❓） ================= */
+    @keyframes pin-missing-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.72); }
+      70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+    }
+    .drawing-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 15;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .drawing-pin:hover,
+    .drawing-pin.is-active {
+      transform: translate(-50%, -50%) scale(1.12);
+      z-index: 25;
+    }
+    .drawing-pin-missing {
+      animation: pin-missing-pulse 1.9s infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-sky-400/30">
@@ -339,6 +402,14 @@
           </div>
 
           <div class="flex items-center justify-end flex-wrap gap-1.5 sm:gap-2 shrink-0">
+            <button id="largeTextBtn" type="button" onclick="toggleLargeTextMode()" title="切換大字體閱讀模式（照顧閱讀需要）"
+              class="text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-2 py-1.5 rounded-lg border border-slate-600/80 transition font-bold">
+              A+ 大字
+            </button>
+            <button id="ttsSpeedBtn" type="button" onclick="toggleTtsSpeed()" title="切換標準語速或慢速清晰朗讀"
+              class="text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-2 py-1.5 rounded-lg border border-slate-600/80 transition font-medium">
+              🐢 標準速
+            </button>
             <button id="historyToggleBtn" type="button" onclick="toggleHistoryDrawer()" title="展開或收合完整對話紀錄"
               class="text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-700 text-sky-200 px-2.5 py-1.5 rounded-lg border border-sky-400/35 transition font-medium flex items-center gap-1.5">
               <span>📜 紀錄</span>
@@ -373,7 +444,7 @@
                   🔊 聽黎家盈講
                 </button>
               </div>
-              <div class="max-h-32 sm:max-h-40 overflow-y-auto space-scroll pr-1 flex items-start gap-2.5">
+              <div class="max-h-36 sm:max-h-44 overflow-y-auto space-scroll pr-1 flex items-start gap-2.5">
                 <div id="laiBubbleWave" class="hidden flex items-end gap-0.5 h-4 shrink-0 mt-1" aria-hidden="true">
                   <span class="w-1 h-full bg-sky-400 rounded-full signal-bar"></span>
                   <span class="w-1 h-full bg-sky-300 rounded-full signal-bar"></span>
@@ -408,10 +479,30 @@
               </span>
             </div>
 
+            <!-- 2B) 黎家盈設計圖直接圖上批改回饋卡（收到設計圖標註後顯示） -->
+            <div id="annotatedDrawingBanner" onclick="openLatestAnnotatedDrawing()" class="hidden relative z-10 w-full max-w-xl mx-auto bg-emerald-950/85 hover:bg-emerald-900/85 border border-emerald-400/50 rounded-2xl p-2.5 flex items-center justify-between gap-3 shadow-xl cursor-pointer transition">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="relative shrink-0 w-20 h-14 rounded-xl overflow-hidden border border-emerald-300/60 bg-white">
+                  <img id="annotatedMiniImg" src="" alt="已批改設計圖" class="w-full h-full object-contain" />
+                  <div id="annotatedMiniPins" class="absolute inset-0 pointer-events-none"></div>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-bold text-emerald-200 flex items-center gap-1.5 flex-wrap">
+                    <span>🖼️ 黎家盈已在你的設計圖加上標記！</span>
+                    <span id="annotatedScoreBadge" class="text-[11px] bg-emerald-500/25 border border-emerald-300/50 text-emerald-100 px-2 py-0.5 rounded-full"></span>
+                  </p>
+                  <p class="text-[11px] text-emerald-100/85 mt-0.5 truncate">點擊放大檢視圖上 ✅ 已做到 與 ❓ 需補充 位置（支援廣東話朗讀）</p>
+                </div>
+              </div>
+              <span class="shrink-0 text-xs font-bold bg-emerald-500 text-slate-950 px-3 py-1.5 rounded-xl shadow">
+                🔍 查看標記
+              </span>
+            </div>
+
             <!-- 3) 學生最新發言精簡條 -->
             <div id="latestStudentBar" class="hidden relative z-10 w-full max-w-xl mx-auto bg-sky-950/80 border border-sky-400/30 rounded-xl px-3 py-2 flex items-center justify-between gap-2.5 shadow-lg">
               <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                <div id="latestStudentThumbWrap" class="hidden relative shrink-0 cursor-pointer" onclick="openLightbox('我剛上傳的水火箭設計圖', document.getElementById('latestStudentThumb').src)">
+                <div id="latestStudentThumbWrap" class="hidden relative shrink-0 cursor-pointer" onclick="openLatestStudentDrawing()">
                   <img id="latestStudentThumb" src="" alt="設計圖縮圖" class="w-11 h-9 object-cover rounded-lg border border-sky-300/50 bg-white" />
                   <span class="absolute -bottom-1 -right-1 bg-slate-950/90 text-[9px] text-white px-1 rounded">🔍</span>
                 </div>
@@ -469,9 +560,9 @@
           <!-- 快速提問捷徑按鈕列 -->
           <div class="flex items-center gap-2 overflow-x-auto space-scroll pb-0.5">
             <span class="text-[11px] font-bold text-slate-400 shrink-0">快速提問：</span>
-            <button type="button" data-quick-btn="true" onclick="fillRocketTestTemplate()"
-              class="shrink-0 text-xs bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 border border-sky-400/35 px-3 py-1.5 rounded-full transition font-medium">
-              🧪 填入「水火箭試飛改良」範本
+            <button type="button" data-quick-btn="true" onclick="openTestWizardModal()"
+              class="shrink-0 text-xs bg-sky-500/20 hover:bg-sky-500/35 text-sky-100 border border-sky-400/50 px-3 py-1.5 rounded-full transition font-bold">
+              🧪 試飛改良問診表（填數字即問）
             </button>
             <button type="button" data-quick-btn="true" onclick="sendQuickQuestion('設計圖要包含邊 4 項標準？')"
               class="shrink-0 text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-600/80 px-3 py-1.5 rounded-full transition font-medium">
@@ -657,14 +748,114 @@
     </div>
   </div>
 
-  <!-- ================= 設計圖放大檢視 Modal ================= -->
-  <div id="imgLightbox" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4 z-50" onclick="this.classList.add('hidden')">
-    <div class="bg-white rounded-2xl p-3 max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between pb-2 mb-2 border-b">
-        <h4 id="lightboxCaption" class="font-bold text-slate-800 text-sm">學生設計圖</h4>
-        <button onclick="document.getElementById('imgLightbox').classList.add('hidden')" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg font-bold">✕ 關閉</button>
+  <!-- ================= 引導式試飛改良問診表 Modal（照顧讀寫差異） ================= -->
+  <div id="testWizardModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50" onclick="closeTestWizardModal()">
+    <div class="bg-slate-900 border border-sky-400/40 text-slate-100 rounded-3xl shadow-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto space-scroll" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-700/80">
+        <div>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">🧪 水火箭試飛改良問診表</h3>
+          <p class="text-xs text-sky-300 mt-0.5">填上測試數字並點選遇到的問題，黎家盈會列點給你最少 3 個改良方向和科學原理！</p>
+        </div>
+        <button type="button" onclick="closeTestWizardModal()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg">✕</button>
       </div>
-      <img id="lightboxImg" src="" alt="設計圖放大" class="max-h-[76vh] object-contain mx-auto rounded-lg" />
+
+      <!-- 3 個數字輸入欄 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label for="wizWater" class="block text-xs font-bold text-sky-200 mb-1">💧 載水量（毫升）</label>
+          <input id="wizWater" type="number" min="0" max="2000" inputmode="decimal" placeholder="例如 200"
+            class="w-full rounded-xl bg-slate-800 border-2 border-slate-600 text-white px-3 py-2.5 text-base font-bold focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="wizAngle" class="block text-xs font-bold text-sky-200 mb-1">📐 發射角度（度）</label>
+          <input id="wizAngle" type="number" min="0" max="90" inputmode="decimal" placeholder="例如 45"
+            class="w-full rounded-xl bg-slate-800 border-2 border-slate-600 text-white px-3 py-2.5 text-base font-bold focus:border-sky-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="wizDistance" class="block text-xs font-bold text-sky-200 mb-1">📏 飛行距離（米）</label>
+          <input id="wizDistance" type="number" min="0" step="0.1" inputmode="decimal" placeholder="例如 8"
+            class="w-full rounded-xl bg-slate-800 border-2 border-slate-600 text-white px-3 py-2.5 text-base font-bold focus:border-sky-400 focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- 4 個大圖示問題選擇鈕（可複選） -->
+      <div class="space-y-2">
+        <p class="text-xs font-bold text-sky-200">❓ 發射時出現了甚麼問題？（點選一個或多個）</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-wiz-issue="飛行距離太短" onclick="toggleWizardIssue(this)"
+            class="wiz-issue-btn bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-slate-100 rounded-2xl p-3 text-left transition flex items-center gap-2.5">
+            <span class="text-xl">📏</span>
+            <span class="text-sm font-bold">飛行距離太短</span>
+          </button>
+          <button type="button" data-wiz-issue="立即墜下" onclick="toggleWizardIssue(this)"
+            class="wiz-issue-btn bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-slate-100 rounded-2xl p-3 text-left transition flex items-center gap-2.5">
+            <span class="text-xl">⬇️</span>
+            <span class="text-sm font-bold">發射後立即墜下</span>
+          </button>
+          <button type="button" data-wiz-issue="飛行路徑偏斜" onclick="toggleWizardIssue(this)"
+            class="wiz-issue-btn bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-slate-100 rounded-2xl p-3 text-left transition flex items-center gap-2.5">
+            <span class="text-xl">↗️</span>
+            <span class="text-sm font-bold">飛行路徑偏斜</span>
+          </button>
+          <button type="button" data-wiz-issue="結構鬆脫" onclick="toggleWizardIssue(this)"
+            class="wiz-issue-btn bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-slate-100 rounded-2xl p-3 text-left transition flex items-center gap-2.5">
+            <span class="text-xl">🔧</span>
+            <span class="text-sm font-bold">結構鬆脫／破損</span>
+          </button>
+        </div>
+        <input id="wizOtherIssue" type="text" placeholder="其他現象（選填，例如：尾翼飛脫、水噴太快...）"
+          class="w-full rounded-xl bg-slate-800/90 border border-slate-600 text-white placeholder-slate-400 px-3 py-2 text-xs sm:text-sm focus:border-sky-400 focus:outline-none" />
+      </div>
+
+      <p id="wizError" class="hidden text-xs font-bold text-rose-300 bg-rose-950/70 border border-rose-500/50 px-3 py-2 rounded-xl"></p>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+        <button type="button" onclick="submitTestWizard(false)"
+          class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-600 transition">
+          ✏️ 填入對話框再修改
+        </button>
+        <button type="button" onclick="submitTestWizard(true)"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 hover:bg-sky-500 text-white shadow-lg transition">
+          🚀 直接問黎家盈
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 設計圖放大與圖上標註檢視 Modal ================= -->
+  <div id="imgLightbox" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50" onclick="closeLightbox()">
+    <div class="bg-slate-900 border border-sky-400/35 text-slate-100 rounded-2xl p-3 sm:p-4 max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl gap-2.5" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-700/80 gap-2">
+        <h4 id="lightboxCaption" class="font-bold text-white text-sm sm:text-base truncate">學生設計圖</h4>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="togglePinsBtn" type="button" onclick="toggleLightboxPins()" class="hidden text-xs bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 px-2.5 py-1.5 rounded-lg font-bold transition">
+            👁️ 隱藏標記
+          </button>
+          <button type="button" onclick="closeLightbox()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg font-bold border border-slate-600">✕ 關閉</button>
+        </div>
+      </div>
+
+      <!-- 圖片 + 互動圖上標記層 -->
+      <div class="flex-1 min-h-0 flex items-center justify-center overflow-auto bg-slate-950/70 rounded-xl p-2">
+        <div id="lightboxImgStage" class="relative inline-block max-w-full">
+          <img id="lightboxImg" src="" alt="設計圖放大" class="max-h-[58vh] sm:max-h-[62vh] max-w-full object-contain block rounded-lg bg-white" />
+          <div id="lightboxPinsLayer" class="absolute inset-0"></div>
+        </div>
+      </div>
+
+      <!-- 標記說明與廣東話朗讀區（僅於有標記時顯示） -->
+      <div id="lightboxAnnotationPanel" class="hidden space-y-2 pt-1 border-t border-slate-700/80">
+        <div id="lightboxAnnChips" class="flex flex-wrap gap-1.5"></div>
+        <div id="lightboxAnnDetailCard" class="bg-slate-800/95 border border-sky-400/35 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 flex-wrap">
+          <div class="min-w-0 flex-1">
+            <p id="lightboxAnnDetailTitle" class="text-xs font-bold text-sky-300">點擊圖片上的 ✅ 或 ❓ 標記查看具體建議</p>
+            <p id="lightboxAnnDetailText" class="text-sm text-white mt-0.5 leading-relaxed"></p>
+          </div>
+          <button id="lightboxAnnTtsBtn" type="button" class="shrink-0 text-xs bg-sky-500/20 hover:bg-sky-500/35 text-sky-100 border border-sky-400/40 px-3 py-1.5 rounded-full font-bold transition">
+            🔊 聽這項提示
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -690,14 +881,25 @@
     let currentClassFilter = "ALL";
     let autoRefreshTimer = null;
 
-    // 語音朗讀 (TTS) 狀態
+    // 語音朗讀 (TTS) 與無障礙閱讀狀態
     const TTS_VOICE_MODE_KEY = "lai_tts_voice_mode_v1";
+    const LARGE_TEXT_KEY = "lai_large_text_v1";
+    const TTS_SPEED_KEY = "lai_tts_slow_v1";
     let autoTtsEnabled = false;
     let ttsVoiceMode = localStorage.getItem(TTS_VOICE_MODE_KEY) || "sweet"; // "sweet" | "device"
+    let isLargeTextMode = localStorage.getItem(LARGE_TEXT_KEY) === "1";
+    let isSlowTts = localStorage.getItem(TTS_SPEED_KEY) === "1";
     let activeTtsBtn = null;
     let activeTtsAudio = null;
     let ttsPlaybackToken = 0;
     let cachedCantoneseVoice = null;
+
+    // 設計圖直接圖上標註 & 試飛問診表狀態
+    let latestDrawingSrc = "";
+    let latestDrawingAnnotations = [];
+    let currentLightboxAnnotations = [];
+    let lightboxPinsVisible = true;
+    let wizardSelectedIssues = new Set();
 
     // 角色視訊舞台狀態機與互動語錄
     let laiStateTimer = null;
@@ -1399,6 +1601,119 @@
       updateTtsVoiceModeUI();
     }
 
+    function updateLargeTextUI() {
+      document.body.classList.toggle("large-text-mode", isLargeTextMode);
+      const btn = document.getElementById("largeTextBtn");
+      if (!btn) return;
+      if (isLargeTextMode) {
+        btn.textContent = "A+ 大字：開";
+        btn.className = "text-[11px] sm:text-xs bg-amber-500/25 hover:bg-amber-500/40 text-amber-200 px-2 py-1.5 rounded-lg border border-amber-400/55 transition font-bold";
+      } else {
+        btn.textContent = "A+ 大字";
+        btn.className = "text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-2 py-1.5 rounded-lg border border-slate-600/80 transition font-bold";
+      }
+    }
+    updateLargeTextUI();
+
+    function toggleLargeTextMode() {
+      isLargeTextMode = !isLargeTextMode;
+      localStorage.setItem(LARGE_TEXT_KEY, isLargeTextMode ? "1" : "0");
+      updateLargeTextUI();
+    }
+
+    function updateTtsSpeedUI() {
+      const btn = document.getElementById("ttsSpeedBtn");
+      if (!btn) return;
+      if (isSlowTts) {
+        btn.textContent = "🐢 慢速 0.8x";
+        btn.className = "text-[11px] sm:text-xs bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 px-2 py-1.5 rounded-lg border border-emerald-400/50 transition font-bold";
+      } else {
+        btn.textContent = "🐢 標準速";
+        btn.className = "text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-2 py-1.5 rounded-lg border border-slate-600/80 transition font-medium";
+      }
+    }
+    updateTtsSpeedUI();
+
+    function toggleTtsSpeed() {
+      stopSpeechSynthesis();
+      isSlowTts = !isSlowTts;
+      localStorage.setItem(TTS_SPEED_KEY, isSlowTts ? "1" : "0");
+      updateTtsSpeedUI();
+    }
+
+    function formatHighlightedReplyHtml(rawText) {
+      let html = escapeHtml(rawText);
+      html = html.replace(/✅/g, '<span class="kw-ok">✅</span>');
+      html = html.replace(/❓/g, '<span class="kw-missing">❓</span>');
+      const sciKeywords = [
+        "反作用力", "作用力", "重心平衡", "重心", "空氣阻力",
+        "載水量", "發射角度", "尾翼", "機頭", "氣壓", "壓縮空氣", "長度單位", "天韻相機"
+      ];
+      const kwRegex = new RegExp(`(${sciKeywords.join("|")})`, "g");
+      html = html.replace(kwRegex, '<span class="kw-highlight">$1</span>');
+      return html;
+    }
+
+    /* ---------- 引導式試飛改良問診表 Modal 邏輯 ---------- */
+    function openTestWizardModal() {
+      if (isSending) return;
+      document.getElementById("wizError").classList.add("hidden");
+      document.getElementById("testWizardModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("wizWater").focus(), 80);
+    }
+
+    function closeTestWizardModal() {
+      document.getElementById("testWizardModal").classList.add("hidden");
+    }
+
+    function toggleWizardIssue(btnEl) {
+      const issue = btnEl.dataset.wizIssue;
+      if (!issue) return;
+      if (wizardSelectedIssues.has(issue)) {
+        wizardSelectedIssues.delete(issue);
+        btnEl.className = "wiz-issue-btn bg-slate-800 hover:bg-slate-700 border-2 border-slate-600 text-slate-100 rounded-2xl p-3 text-left transition flex items-center gap-2.5";
+      } else {
+        wizardSelectedIssues.add(issue);
+        btnEl.className = "wiz-issue-btn bg-sky-600/35 border-2 border-sky-400 text-white rounded-2xl p-3 text-left transition flex items-center gap-2.5 shadow";
+      }
+    }
+
+    function submitTestWizard(autoSend) {
+      const water = (document.getElementById("wizWater").value || "").trim();
+      const angle = (document.getElementById("wizAngle").value || "").trim();
+      const dist = (document.getElementById("wizDistance").value || "").trim();
+      const other = (document.getElementById("wizOtherIssue").value || "").trim();
+      const errEl = document.getElementById("wizError");
+
+      const issues = Array.from(wizardSelectedIssues);
+      if (other) issues.push(other);
+
+      if (!water && !angle && !dist && issues.length === 0) {
+        errEl.textContent = "請最少填寫一項測試數據，或點選一個發射時遇到的問題！";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+
+      const waterPart = water ? `${water} 毫升` : "未填寫";
+      const anglePart = angle ? `${angle} 度` : "未填寫";
+      const distPart = dist ? `${dist} 米` : "未填寫";
+      const issuePart = issues.length ? issues.join("、") : "想飛得更遠更穩定";
+
+      const composed = `你好！我們正在進行水火箭科學測試。第一次發射的設定是：載水量 ${waterPart}、發射角度 ${anglePart}，飛行距離為 ${distPart}。發射時出現了【${issuePart}】的問題。請以列點方式給我們最少 3 個改良方向（先指出改良方法，再簡單講解科學原理，如反作用力、重心或空氣阻力），不用直接告訴我們標準數值。`;
+
+      closeTestWizardModal();
+      const inputEl = document.getElementById("userInput");
+      inputEl.value = composed;
+      autoResizeTextarea(inputEl);
+
+      if (autoSend) {
+        sendMessage();
+      } else {
+        inputEl.focus();
+      }
+    }
+
     function toggleAutoTts() {
       const btn = document.getElementById("autoTtsBtn");
       autoTtsEnabled = !autoTtsEnabled;
@@ -1428,7 +1743,7 @@
       setLaiState("speaking");
       const utterance = new SpeechSynthesisUtterance(spoken);
       utterance.lang = "zh-HK";
-      utterance.rate = 1.02;
+      utterance.rate = isSlowTts ? 0.8 : 1.02;
       utterance.pitch = 1.08;
 
       const voice = cachedCantoneseVoice || pickCantoneseVoice();
@@ -1481,7 +1796,7 @@
         const audio = new Audio();
         audio.referrerPolicy = "no-referrer";
         audio.src = url;
-        audio.playbackRate = 1.03;
+        audio.playbackRate = isSlowTts ? 0.82 : 1.03;
         activeTtsAudio = audio;
 
         audio.onended = () => {
@@ -1625,7 +1940,7 @@
           ttsBtn.onclick = (e) => {
             e.stopPropagation();
             stopTypewriter();
-            textEl.textContent = fullText;
+            textEl.innerHTML = formatHighlightedReplyHtml(fullText);
             speakReply(fullText, ttsBtn);
           };
         } else {
@@ -1633,11 +1948,11 @@
         }
       }
 
-      // 點擊泡泡可立即顯示完整文字
+      // 點擊泡泡可立即顯示完整文字（套用科學關鍵詞高亮）
       bubble.onclick = () => {
         if (typewriterTimer) {
           stopTypewriter();
-          textEl.textContent = fullText;
+          textEl.innerHTML = mode === "normal" ? formatHighlightedReplyHtml(fullText) : escapeHtml(fullText);
         }
       };
 
@@ -1651,10 +1966,13 @@
           textEl.textContent = chars.slice(0, idx).join("");
           if (idx >= chars.length) {
             stopTypewriter();
+            if (mode === "normal") {
+              textEl.innerHTML = formatHighlightedReplyHtml(fullText);
+            }
           }
         }, 26);
       } else {
-        textEl.textContent = fullText;
+        textEl.innerHTML = mode === "normal" ? formatHighlightedReplyHtml(fullText) : escapeHtml(fullText);
       }
 
       if (autoSpeak && mode === "normal" && fullText && ttsBtn) {
@@ -1704,15 +2022,66 @@
       bar.classList.remove("hidden");
     }
 
+    function showAnnotatedDrawingBanner(imgSrc, annotations) {
+      const banner = document.getElementById("annotatedDrawingBanner");
+      const miniImg = document.getElementById("annotatedMiniImg");
+      const miniPins = document.getElementById("annotatedMiniPins");
+      const scoreBadge = document.getElementById("annotatedScoreBadge");
+      if (!banner || !miniImg || !miniPins) return;
+
+      if (!imgSrc || !Array.isArray(annotations) || annotations.length === 0) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      latestDrawingSrc = imgSrc;
+      latestDrawingAnnotations = annotations;
+
+      miniImg.src = imgSrc;
+      miniPins.innerHTML = "";
+      let okCount = 0;
+      annotations.forEach(ann => {
+        if (ann.status === "ok") okCount++;
+        const dot = document.createElement("span");
+        dot.className = ann.status === "ok"
+          ? "absolute w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white shadow"
+          : "absolute w-2.5 h-2.5 rounded-full bg-amber-500 border border-white shadow";
+        dot.style.left = `${ann.x}%`;
+        dot.style.top = `${ann.y}%`;
+        dot.style.transform = "translate(-50%, -50%)";
+        miniPins.appendChild(dot);
+      });
+
+      if (scoreBadge) {
+        scoreBadge.textContent = `已做到 ${okCount} / ${annotations.length} 項`;
+      }
+      banner.classList.remove("hidden");
+    }
+
+    function openLatestAnnotatedDrawing() {
+      if (!latestDrawingSrc) return;
+      openLightbox("🖼️ 黎家盈批改：我的水火箭設計圖", latestDrawingSrc, latestDrawingAnnotations);
+    }
+
+    function openLatestStudentDrawing() {
+      const src = latestDrawingSrc || document.getElementById("latestStudentThumb").src;
+      if (!src) return;
+      openLightbox("我剛上傳的水火箭設計圖", src, latestDrawingAnnotations);
+    }
+
     function resetLatestStudentBar() {
       const bar = document.getElementById("latestStudentBar");
       const thumbWrap = document.getElementById("latestStudentThumbWrap");
       const thumbImg = document.getElementById("latestStudentThumb");
       const textEl = document.getElementById("latestStudentText");
+      const banner = document.getElementById("annotatedDrawingBanner");
       if (bar) bar.classList.add("hidden");
       if (thumbWrap) thumbWrap.classList.add("hidden");
       if (thumbImg) thumbImg.src = "";
       if (textEl) textEl.textContent = "";
+      if (banner) banner.classList.add("hidden");
+      latestDrawingSrc = "";
+      latestDrawingAnnotations = [];
     }
 
     function triggerLaiInteract() {
@@ -1769,6 +2138,12 @@
       clearPendingPhoto();
 
       const hasPhoto = Boolean(visionImg);
+      if (hasPhoto) {
+        latestDrawingSrc = visionImg;
+        latestDrawingAnnotations = [];
+        document.getElementById("annotatedDrawingBanner").classList.add("hidden");
+      }
+
       setSendingState(true, hasPhoto);
       updateLatestStudentBar(text, thumbImg);
       appendStudentBubble(text, thumbImg);
@@ -1778,7 +2153,7 @@
       showStageBubble({
         label: hasPhoto ? "黎家盈・正在檢視水火箭設計圖" : "黎家盈・天宮訊號連線思考中",
         text: hasPhoto
-          ? "收到你嘅設計圖啦！等我仔細核對一下 4 項設計標準..."
+          ? "收到你嘅設計圖啦！等我仔細核對一下 4 項設計標準，並喺圖上標示比你睇..."
           : "收到你嘅問題！等我喺天宮空間站幫你分析一下...",
         mode: "thinking",
         typewriter: false,
@@ -1809,7 +2184,13 @@
         historyTurnCount = chatHistory.length;
         updateHistoryBadge();
         removeWaitingBubble();
-        appendAstronautBubble(data.reply, false);
+
+        const annotations = Array.isArray(data.drawingAnnotations) ? data.drawingAnnotations : [];
+        if (hasPhoto && annotations.length > 0) {
+          showAnnotatedDrawingBanner(visionImg, annotations);
+        }
+
+        appendAstronautBubble(data.reply, false, hasPhoto ? visionImg : "", annotations);
 
         if (!autoTtsEnabled) {
           setLaiState("happy", { durationMs: 2000 });
@@ -1934,7 +2315,7 @@
       container.scrollTop = container.scrollHeight;
     }
 
-    function appendAstronautBubble(replyText, shouldAutoSpeak = false) {
+    function appendAstronautBubble(replyText, shouldAutoSpeak = false, annotatedImgSrc = "", annotations = []) {
       const container = document.getElementById("chatContainer");
       const div = document.createElement("div");
       div.className = "flex items-start gap-2.5";
@@ -1967,10 +2348,20 @@
 
       const body = document.createElement("p");
       body.className = "text-sm sm:text-base leading-relaxed whitespace-pre-wrap";
-      body.textContent = replyText;
+      body.innerHTML = formatHighlightedReplyHtml(replyText);
 
       card.appendChild(headerRow);
       card.appendChild(body);
+
+      if (annotatedImgSrc && Array.isArray(annotations) && annotations.length > 0) {
+        const annBtn = document.createElement("button");
+        annBtn.type = "button";
+        annBtn.className = "mt-1 text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/45 px-3 py-1.5 rounded-xl transition flex items-center gap-1.5";
+        annBtn.textContent = "🖼️ 查看黎家盈圖上批改標記";
+        annBtn.onclick = () => openLightbox("🖼️ 黎家盈批改：我的水火箭設計圖", annotatedImgSrc, annotations);
+        card.appendChild(annBtn);
+      }
+
       div.appendChild(avatarWrap);
       div.appendChild(card);
 
@@ -2193,10 +2584,122 @@
       }).join("");
     }
 
-    function openLightbox(caption, src) {
+    function openLightbox(caption, src, annotations = []) {
       document.getElementById("lightboxCaption").textContent = caption;
       document.getElementById("lightboxImg").src = src;
+      currentLightboxAnnotations = Array.isArray(annotations) ? annotations : [];
+      lightboxPinsVisible = true;
+      renderLightboxAnnotations();
       document.getElementById("imgLightbox").classList.remove("hidden");
+    }
+
+    function closeLightbox() {
+      stopSpeechSynthesis();
+      document.getElementById("imgLightbox").classList.add("hidden");
+    }
+
+    function toggleLightboxPins() {
+      lightboxPinsVisible = !lightboxPinsVisible;
+      const layer = document.getElementById("lightboxPinsLayer");
+      const btn = document.getElementById("togglePinsBtn");
+      if (layer) layer.classList.toggle("hidden", !lightboxPinsVisible);
+      if (btn) btn.textContent = lightboxPinsVisible ? "👁️ 隱藏標記" : "👁️ 顯示標記";
+    }
+
+    function renderLightboxAnnotations() {
+      const layer = document.getElementById("lightboxPinsLayer");
+      const panel = document.getElementById("lightboxAnnotationPanel");
+      const chipsWrap = document.getElementById("lightboxAnnChips");
+      const toggleBtn = document.getElementById("togglePinsBtn");
+      if (!layer || !panel || !chipsWrap) return;
+
+      layer.innerHTML = "";
+      chipsWrap.innerHTML = "";
+
+      if (!currentLightboxAnnotations.length) {
+        layer.classList.add("hidden");
+        panel.classList.add("hidden");
+        if (toggleBtn) toggleBtn.classList.add("hidden");
+        return;
+      }
+
+      layer.classList.toggle("hidden", !lightboxPinsVisible);
+      panel.classList.remove("hidden");
+      if (toggleBtn) {
+        toggleBtn.classList.remove("hidden");
+        toggleBtn.textContent = lightboxPinsVisible ? "👁️ 隱藏標記" : "👁️ 顯示標記";
+      }
+
+      currentLightboxAnnotations.forEach((ann, idx) => {
+        const isOk = ann.status === "ok";
+        const icon = isOk ? "✅" : "❓";
+
+        // 1) 疊加於設計圖上的互動標記點
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.dataset.pinIndex = String(idx);
+        pin.style.left = `${ann.x}%`;
+        pin.style.top = `${ann.y}%`;
+        pin.className = isOk
+          ? "drawing-pin bg-emerald-600/95 hover:bg-emerald-500 text-white border-2 border-white rounded-full px-2 py-0.5 text-[11px] sm:text-xs font-bold shadow-lg flex items-center gap-1 whitespace-nowrap"
+          : "drawing-pin drawing-pin-missing bg-amber-500/95 hover:bg-amber-400 text-slate-950 border-2 border-white rounded-full px-2 py-0.5 text-[11px] sm:text-xs font-bold shadow-lg flex items-center gap-1 whitespace-nowrap";
+        pin.innerHTML = `<span>${icon}</span><span>${escapeHtml(ann.label)}</span>`;
+        pin.onclick = (e) => {
+          e.stopPropagation();
+          selectLightboxAnnotation(idx);
+        };
+        layer.appendChild(pin);
+
+        // 2) 底部快捷切換標籤
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.dataset.chipIndex = String(idx);
+        chip.className = isOk
+          ? "text-xs bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 px-2.5 py-1 rounded-full font-bold transition"
+          : "text-xs bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/50 px-2.5 py-1 rounded-full font-bold transition";
+        chip.textContent = `${icon} ${ann.id || idx + 1}. ${ann.label}`;
+        chip.onclick = () => selectLightboxAnnotation(idx);
+        chipsWrap.appendChild(chip);
+      });
+
+      // 預設優先選取第一個「❓ 需補充」項目，否則選第一項
+      const firstMissing = currentLightboxAnnotations.findIndex(a => a.status !== "ok");
+      selectLightboxAnnotation(firstMissing >= 0 ? firstMissing : 0);
+    }
+
+    function selectLightboxAnnotation(index) {
+      const ann = currentLightboxAnnotations[index];
+      if (!ann) return;
+
+      document.querySelectorAll("#lightboxPinsLayer .drawing-pin").forEach((el, i) => {
+        el.classList.toggle("is-active", i === index);
+        el.classList.toggle("ring-4", i === index);
+        el.classList.toggle("ring-sky-300/80", i === index);
+      });
+      document.querySelectorAll("#lightboxAnnChips button").forEach((el, i) => {
+        el.classList.toggle("ring-2", i === index);
+        el.classList.toggle("ring-white", i === index);
+      });
+
+      const isOk = ann.status === "ok";
+      const titleEl = document.getElementById("lightboxAnnDetailTitle");
+      const textEl = document.getElementById("lightboxAnnDetailText");
+      const ttsBtn = document.getElementById("lightboxAnnTtsBtn");
+
+      const statusLabel = isOk ? "✅ 已做到" : "❓ 建議補充";
+      if (titleEl) {
+        titleEl.textContent = `${statusLabel}｜${ann.label}`;
+        titleEl.className = isOk ? "text-xs font-bold text-emerald-300" : "text-xs font-bold text-amber-300";
+      }
+      const spokenSentence = `${ann.label}，${isOk ? "已做到" : "建議補充"}：${ann.note}`;
+      if (textEl) {
+        textEl.textContent = ann.note;
+      }
+      if (ttsBtn) {
+        resetTtsButtonUI(ttsBtn);
+        ttsBtn.textContent = "🔊 聽這項提示";
+        ttsBtn.onclick = () => speakReply(spokenSentence, ttsBtn);
+      }
     }
 
     function escapeHtml(str) {
