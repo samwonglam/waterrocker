@@ -9,81 +9,153 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@600;700&display=swap');
 
     :root {
-      --space-deep: #040814;
-      --aurora-teal: #14b8a6;
-      --aurora-deep: #0d9488;
-      --starlight-warm: #f59e0b;
-      --paper-cream: rgba(255, 253, 248, 0.97);
+      --ink: #182230;
+      --paper: #fffbf2;
+      --paper-warm: #fff4dd;
+      --sky-top: #10244d;
+      --sky-mid: #1a3a73;
+      --sky-low: #1f5382;
+      --teal: #14b8a6;
+      --teal-dark: #0f766e;
+      --amber: #fbbf24;
+      --coral: #f97316;
     }
 
     body {
-      font-family: 'Noto Sans TC', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'M PLUS Rounded 1c', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
       background:
-        radial-gradient(ellipse 85% 60% at 72% 112%, rgba(13, 148, 136, 0.28) 0%, rgba(12, 42, 74, 0.55) 38%, transparent 72%),
-        radial-gradient(ellipse 65% 45% at 15% 10%, rgba(245, 158, 11, 0.10) 0%, transparent 60%),
-        linear-gradient(180deg, #040814 0%, #071122 52%, #0a192f 100%);
+        radial-gradient(ellipse 90% 55% at 50% 108%, rgba(251, 191, 36, 0.22) 0%, rgba(20, 184, 166, 0.24) 36%, transparent 72%),
+        radial-gradient(ellipse 70% 50% at 15% 12%, rgba(56, 189, 248, 0.22) 0%, transparent 62%),
+        linear-gradient(180deg, #0d1d42 0%, #163366 52%, #1d4d7c 100%);
       color: #f8fafc;
       overflow-x: hidden;
     }
 
-    /* 細緻太空艙玻璃微粒紋理（消除塑膠感） */
+    /* 細緻手繪星點紙感紋理 */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 1;
-      opacity: 0.032;
-      background-image: radial-gradient(rgba(255,255,255,0.85) 0.6px, transparent 0.6px);
-      background-size: 18px 18px;
+      opacity: 0.045;
+      background-image: radial-gradient(rgba(255, 250, 235, 0.9) 0.75px, transparent 0.75px);
+      background-size: 22px 22px;
     }
 
     .font-mono-tech {
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* 太空艙舷窗磨砂玻璃面板 */
-    .orbital-panel {
-      background: linear-gradient(160deg, rgba(12, 22, 39, 0.72) 0%, rgba(7, 14, 28, 0.80) 100%);
-      backdrop-filter: blur(22px) saturate(135%);
-      -webkit-backdrop-filter: blur(22px) saturate(135%);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      box-shadow:
-        0 30px 80px -20px rgba(0, 0, 0, 0.78),
-        0 0 0 1px rgba(20, 184, 166, 0.10),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    .font-display-fun {
+      font-family: 'Fredoka', 'M PLUS Rounded 1c', 'Noto Sans TC', sans-serif;
     }
 
-    /* 入口卡 3D 微視差傾斜 */
-    .tilt-card {
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-      transform-style: preserve-3d;
+    /* 暖白繪本紙質主卡（與黎家盈粗黑線插畫 100% 呼應，徹底告別 AI 暗黑玻璃框） */
+    .storybook-card {
+      background:
+        radial-gradient(circle at 92% 8%, rgba(251, 191, 36, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 6% 94%, rgba(20, 184, 166, 0.10) 0%, transparent 44%),
+        var(--paper);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      box-shadow: 0 10px 0 var(--ink), 0 24px 48px -12px rgba(7, 16, 38, 0.55);
+    }
+
+    /* 漫畫螢光底線強調 */
+    .ink-highlight {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+    }
+    .ink-highlight::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      right: -4px;
+      bottom: 3px;
+      height: 11px;
+      background: #fde047;
+      border-radius: 6px;
+      z-index: -1;
+      transform: rotate(-0.8deg);
+    }
+
+    /* 太空艙舞台外框（保留 3D 地球與星空透視，加入繪本實感邊框） */
+    .orbital-panel {
+      background: linear-gradient(175deg, rgba(16, 36, 77, 0.78) 0%, rgba(12, 27, 58, 0.86) 100%);
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+      border: 3px solid rgba(255, 251, 242, 0.24);
+      box-shadow:
+        0 10px 0 rgba(9, 18, 38, 0.75),
+        0 28px 64px -16px rgba(4, 10, 26, 0.75);
+    }
+
+    /* 實體按壓感繪本按鈕 */
+    .btn-comic {
+      border: 3px solid var(--ink);
+      box-shadow: 0 5px 0 var(--ink);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.16s ease;
+    }
+    .btn-comic:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--ink);
+    }
+    .btn-comic:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--ink);
     }
 
     /* 彈性觸感按鈕 */
     .btn-tactile {
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
     .btn-tactile:hover:not(:disabled) {
       transform: translateY(-2px);
     }
     .btn-tactile:active:not(:disabled) {
-      transform: translateY(0px) scale(0.96);
+      transform: translateY(1px) scale(0.97);
     }
 
-    /* 懸浮膠囊輸入列 */
+    /* 暖白紙本漫畫對話泡泡強化 */
+    .bubble-light {
+      border: 3px solid var(--ink) !important;
+      box-shadow: 0 7px 0 rgba(24, 34, 48, 0.88), 0 18px 34px -12px rgba(4, 10, 26, 0.55) !important;
+    }
+
+    /* 暖白紙感底部操作膠囊 */
     .capsule-dock {
-      background: rgba(10, 19, 36, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-      transition: border-color 0.22s ease, box-shadow 0.22s ease;
+      background: rgba(15, 31, 64, 0.9);
+      border: 2px solid rgba(255, 251, 242, 0.22);
+      box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .capsule-dock:focus-within {
-      border-color: rgba(45, 212, 191, 0.65);
-      box-shadow: 0 12px 36px -10px rgba(13, 148, 136, 0.35), 0 0 0 3px rgba(20, 184, 166, 0.14);
+      border-color: #fde047;
+      box-shadow: 0 10px 30px -10px rgba(251, 191, 36, 0.28), 0 0 0 3px rgba(253, 224, 71, 0.18);
+    }
+
+    /* 班別一鍵點選實體膠囊 */
+    .class-chip {
+      border: 2.5px solid var(--ink);
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+    }
+    .class-chip:hover {
+      background: #fef9c3;
+      transform: translateY(-1px);
+    }
+    .class-chip.active {
+      background: #14b8a6;
+      color: #ffffff;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
     }
 
     /* 黎家盈半身像柔和漂浮動畫 */
@@ -380,95 +452,131 @@
   <!-- 主介面容器（置於 3D 背景之上） -->
   <div class="relative z-10 min-h-screen flex flex-col">
 
-    <!-- ================= 畫面 0：入口角色選擇（太空艙舷窗登機證風格） ================= -->
-    <section id="roleView" class="flex-1 flex items-center justify-center p-4 sm:p-6">
-      <div id="roleHeroCard" class="orbital-panel tilt-card rounded-[2rem] p-6 sm:p-9 max-w-2xl w-full space-y-7 relative overflow-hidden">
-        <!-- 頂部細緻高光裝飾線 -->
-        <div class="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-teal-300/60 to-transparent pointer-events-none"></div>
+    <!-- ================= 畫面 0：入口角色選擇（暖白繪本 × 太空實驗室風格） ================= -->
+    <section id="roleView" class="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <div id="roleHeroCard" class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
 
-        <!-- 頂部軌道遙測狀態條 -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10 text-xs">
-          <div class="flex items-center gap-2 text-teal-300 font-semibold">
-            <span class="w-2 h-2 rounded-full bg-teal-400 pulse-dot"></span>
-            <span>天宮空間站即時通訊中</span>
+        <!-- 左側：黎家盈動態揮手迎賓舞台（無暗黑框、無標籤遮擋身體） -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center relative pt-2">
+          <!-- 漫畫感歡迎語氣泡 -->
+          <div class="relative z-20 mb-2 bg-[#fffbf2] text-[#182230] border-[3px] border-[#182230] rounded-[1.5rem] px-5 py-3 shadow-[0_6px_0_#182230] max-w-[300px] text-center">
+            <p class="text-sm sm:text-[15px] font-extrabold leading-snug">
+              哈囉小工程師！準備好設計你支水火箭未呀？
+            </p>
+            <div class="absolute -bottom-[10px] left-1/2 -translate-x-1/2 w-4 h-4 bg-[#fffbf2] border-r-[3px] border-b-[3px] border-[#182230] rotate-45"></div>
           </div>
-          <div class="flex items-center gap-2.5 font-mono-tech text-[11px] text-amber-200/85 tracking-wider">
-            <span>ALT 400 KM</span>
-            <span class="text-white/25">•</span>
-            <span id="roleOrbitClock">HK --:--</span>
+
+          <!-- 暖陽軌道光圈與活潑揮手 GIF -->
+          <div class="relative flex items-center justify-center w-64 h-64 sm:w-72 sm:h-72 mt-1">
+            <div class="orbit-ring-spin absolute inset-1 rounded-full border-2 border-dashed border-amber-200/50 pointer-events-none"></div>
+            <div class="absolute inset-5 rounded-full bg-[radial-gradient(circle_at_50%_40%,rgba(254,240,138,0.38),rgba(20,184,166,0.22)_58%,transparent_75%)] pointer-events-none"></div>
+            <img src="./animations/lai-greet.gif" onerror="this.onerror=null;this.src='./lai-avatar.png';" alt="香港預備太空人 黎家盈 揮手打招呼"
+              class="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_14px_24px_rgba(8,18,40,0.55)]" />
+          </div>
+
+          <!-- 角色名牌（完整置於下方，絕不遮擋服裝） -->
+          <div class="mt-1 inline-flex items-center gap-2 bg-[#fde047] text-[#182230] border-[2.5px] border-[#182230] shadow-[0_4px_0_#182230] rounded-full px-4 py-1 text-xs font-black tracking-wide">
+            <span>👩‍🚀 黎家盈</span>
+            <span class="opacity-40">|</span>
+            <span>香港預備太空人</span>
           </div>
         </div>
 
-        <!-- 主視覺：圓形軌道舷窗黎家盈半身像 + 任務簡介 -->
-        <div class="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
-          <div class="relative shrink-0 flex items-center justify-center">
-            <!-- 緩慢旋轉軌道虛線圈 -->
-            <div class="orbit-ring-spin absolute -inset-2.5 rounded-full border border-dashed border-teal-300/35 pointer-events-none"></div>
-            <div class="w-40 h-40 sm:w-44 sm:h-44 rounded-full bg-gradient-to-b from-teal-900/50 via-slate-900/75 to-slate-950/95 border-2 border-white/20 overflow-hidden flex items-end justify-center shadow-[0_18px_40px_rgba(0,0,0,0.55)] relative">
-              <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_32%,rgba(20,184,166,0.28),transparent_68%)]"></div>
-              <img src="./lai-avatar.png" alt="香港預備太空人 黎家盈"
-                class="relative z-10 h-[92%] w-auto object-contain float-astronaut drop-shadow-[0_10px_18px_rgba(0,0,0,0.5)]" />
-            </div>
-            <span class="absolute -bottom-1.5 bg-amber-400 text-slate-950 text-[10px] font-black tracking-wider px-2.5 py-0.5 rounded-full shadow-md border border-amber-200">
-              HK PAYLOAD SPECIALIST
+        <!-- 右側：暖白繪本任務登機主卡 -->
+        <div class="lg:col-span-7 storybook-card rounded-[2rem] p-6 sm:p-8 space-y-6 relative overflow-hidden">
+          <!-- 頂部郵戳式任務標頭 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b-2 border-dashed border-slate-300 text-xs">
+            <span class="inline-flex items-center gap-1.5 bg-teal-100 text-teal-900 border-2 border-[#182230] rounded-lg px-2.5 py-1 font-black tracking-wide">
+              香港小學五年級科學科・工程設計
+            </span>
+            <span class="font-mono-tech text-[11px] font-bold text-slate-600 bg-amber-100/90 border border-amber-300 rounded-lg px-2.5 py-1">
+              天宮軌道 400 KM · <span id="roleOrbitClock">HK --:--</span>
             </span>
           </div>
 
-          <div class="text-center sm:text-left space-y-2.5 flex-1">
-            <p class="text-xs font-bold tracking-[0.18em] text-teal-300">香港小學五年級科學科・工程設計</p>
-            <h1 class="text-2xl sm:text-3xl font-black text-white tracking-wide leading-snug">
-              水火箭工程顧問：黎家盈
+          <!-- 主標題與簡介 -->
+          <div class="space-y-3">
+            <h1 class="text-3xl sm:text-4xl font-black text-[#182230] tracking-tight leading-tight">
+              水火箭工程顧問：<span class="ink-highlight">黎家盈</span>
             </h1>
-            <p class="text-sm text-slate-300/95 leading-relaxed">
-              歡迎登上天宮太空艙！拍照上傳水火箭設計圖即可獲得<strong class="text-teal-200 font-bold">圖上即時標記</strong>，也能討論試飛改良原理與太空探索。
+            <p class="text-[15px] sm:text-base text-slate-700 font-medium leading-relaxed">
+              登上天宮太空工作坊！影相上傳你的水火箭設計圖，立即獲得<strong class="text-teal-800 font-black">圖上即時標記批改</strong>，仲可以用廣東話同黎家盈研究改良原理！
             </p>
           </div>
-        </div>
 
-        <!-- 角色選擇按鈕 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-          <button onclick="openStudentLogin()"
-            class="btn-tactile group bg-gradient-to-br from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 text-slate-950 rounded-2xl p-5 shadow-[0_14px_30px_-10px_rgba(20,184,166,0.65)] border border-teal-200/50 flex items-center gap-4 text-left">
-            <div class="w-12 h-12 rounded-2xl bg-white/25 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition">
-              🚀
+          <!-- 3 步任務流程小圖卡 -->
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-[#fff4dd] border-2 border-[#182230] rounded-2xl p-3">
+              <div class="w-7 h-7 mx-auto mb-1.5 rounded-full bg-amber-300 border-2 border-[#182230] text-[#182230] font-black text-xs flex items-center justify-center">1</div>
+              <div class="text-xs sm:text-sm font-black text-[#182230]">畫設計圖</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">標齊 4 項標準</div>
             </div>
-            <div>
-              <div class="text-lg font-black leading-tight">學生太空連線</div>
-              <div class="text-xs text-teal-950/85 font-semibold mt-1">選班別學號，與黎家盈對話</div>
+            <div class="bg-[#ecfdf5] border-2 border-[#182230] rounded-2xl p-3">
+              <div class="w-7 h-7 mx-auto mb-1.5 rounded-full bg-teal-300 border-2 border-[#182230] text-[#182230] font-black text-xs flex items-center justify-center">2</div>
+              <div class="text-xs sm:text-sm font-black text-[#182230]">即時批改</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">圖上 ✅ / ❓ 提示</div>
             </div>
-          </button>
+            <div class="bg-[#eff6ff] border-2 border-[#182230] rounded-2xl p-3">
+              <div class="w-7 h-7 mx-auto mb-1.5 rounded-full bg-sky-300 border-2 border-[#182230] text-[#182230] font-black text-xs flex items-center justify-center">3</div>
+              <div class="text-xs sm:text-sm font-black text-[#182230]">試飛改良</div>
+              <div class="text-[11px] text-slate-600 mt-0.5">問原理飛更遠</div>
+            </div>
+          </div>
 
-          <button onclick="openTeacherModal()"
-            class="btn-tactile group bg-white/[0.06] hover:bg-white/[0.12] text-white rounded-2xl p-5 shadow-lg border border-white/15 flex items-center gap-4 text-left">
-            <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition">
-              👩‍🏫
+          <!-- 主次分明按鈕區：學生大主鍵 + 教師次鍵 -->
+          <div class="space-y-3 pt-1">
+            <button onclick="openStudentLogin()"
+              class="btn-comic w-full bg-[#14b8a6] hover:bg-[#0d9488] text-white rounded-2xl px-6 py-4 flex items-center justify-between gap-4 text-left">
+              <div class="flex items-center gap-3.5">
+                <span class="w-12 h-12 rounded-xl bg-[#fffbf2] border-2 border-[#182230] flex items-center justify-center text-2xl shrink-0">🚀</span>
+                <div>
+                  <div class="text-lg sm:text-xl font-black tracking-wide leading-tight">學生進入太空艙</div>
+                  <div class="text-xs sm:text-sm text-teal-50 font-bold mt-0.5">選擇班別與學號，立即與黎家盈對話</div>
+                </div>
+              </div>
+              <span class="text-2xl font-black shrink-0">➜</span>
+            </button>
+
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <span class="text-xs text-slate-500 font-bold">🎙️ 支援香港廣東話語音互動</span>
+              <button onclick="openTeacherModal()"
+                class="btn-comic bg-[#fff4dd] hover:bg-[#fde68a] text-[#182230] rounded-xl px-4 py-2 text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0">
+                <span>👩‍🏫</span>
+                <span>教師後台登入</span>
+              </button>
             </div>
-            <div>
-              <div class="text-lg font-bold leading-tight">教師後台</div>
-              <div class="text-xs text-slate-300 mt-1">按班別查閱學生紀錄與設計圖</div>
-            </div>
-          </button>
+          </div>
         </div>
 
       </div>
     </section>
 
-    <!-- ================= 畫面 1：學生登入介面（班別 + 學號） ================= -->
+    <!-- ================= 畫面 1：學生登入介面（天宮太空站登機證） ================= -->
     <section id="studentLoginView" class="hidden flex-1 flex items-center justify-center p-4">
-      <div class="orbital-panel rounded-[2rem] p-6 sm:p-8 max-w-md w-full space-y-5 relative overflow-hidden">
-        <div class="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-teal-300/60 to-transparent pointer-events-none"></div>
-        <div class="text-center">
-          <div class="w-24 h-24 mx-auto rounded-full bg-gradient-to-b from-teal-900/60 to-slate-950 border-2 border-teal-300/45 overflow-hidden shadow-xl mb-3">
-            <img src="./lai-avatar.png" alt="黎家盈頭像" class="w-full h-full object-cover object-top" />
+      <div class="storybook-card rounded-[2rem] max-w-md w-full overflow-hidden relative">
+        <!-- 登機證頂部色帶 -->
+        <div class="bg-[#14b8a6] border-b-[3px] border-[#182230] px-6 py-4 flex items-center justify-between text-white">
+          <div>
+            <p class="font-mono-tech text-[10px] font-bold tracking-[0.2em] text-teal-100 uppercase">TIANGONG BOARDING PASS</p>
+            <h2 class="text-xl font-black tracking-wide mt-0.5">太空站登機證</h2>
           </div>
-          <h2 class="text-xl font-black text-white tracking-wide">太空通訊登記</h2>
-          <p class="text-xs text-slate-300 mt-1">選擇你的班別與學號，立即接通黎家盈</p>
+          <div class="w-14 h-14 rounded-2xl bg-[#fffbf2] border-[2.5px] border-[#182230] overflow-hidden shadow-sm shrink-0 flex items-end justify-center">
+            <img src="./animations/lai-greet.gif" onerror="this.onerror=null;this.src='./lai-avatar.png';" alt="黎家盈頭像" class="w-full h-full object-contain" />
+          </div>
         </div>
 
-        <div class="space-y-4">
+        <div class="p-6 sm:p-7 space-y-5">
+          <!-- 1-Tap 班別快速點選按鈕（同步 #classSelect） -->
           <div>
-            <label for="classSelect" class="block text-sm font-bold text-teal-200 mb-1.5">班別</label>
-            <select id="classSelect" class="w-full rounded-2xl bg-slate-950/80 border border-white/15 text-white px-4 py-3 text-base font-medium focus:border-teal-400 focus:outline-none">
+            <label for="classSelect" class="block text-sm font-black text-[#182230] mb-2">① 點選你的班別</label>
+            <div id="classChipGroup" class="grid grid-cols-5 gap-2 mb-2.5">
+              <button type="button" onclick="pickStudentClass('5A')" data-class-chip="5A" class="class-chip rounded-xl py-2.5 text-sm font-black">5A</button>
+              <button type="button" onclick="pickStudentClass('5B')" data-class-chip="5B" class="class-chip rounded-xl py-2.5 text-sm font-black">5B</button>
+              <button type="button" onclick="pickStudentClass('5C')" data-class-chip="5C" class="class-chip rounded-xl py-2.5 text-sm font-black">5C</button>
+              <button type="button" onclick="pickStudentClass('5D')" data-class-chip="5D" class="class-chip rounded-xl py-2.5 text-sm font-black">5D</button>
+              <button type="button" onclick="pickStudentClass('5E')" data-class-chip="5E" class="class-chip rounded-xl py-2.5 text-sm font-black">5E</button>
+            </div>
+            <select id="classSelect" onchange="syncClassChipUI(this.value)" class="sr-only" aria-label="選擇班別">
               <option value="">-- 請選擇班別 --</option>
               <option value="5A">5A 班</option>
               <option value="5B">5B 班</option>
@@ -479,21 +587,23 @@
           </div>
 
           <div>
-            <label for="studentIdSelect" class="block text-sm font-bold text-teal-200 mb-1.5">學號</label>
-            <select id="studentIdSelect" class="w-full rounded-2xl bg-slate-950/80 border border-white/15 text-white px-4 py-3 text-base font-medium focus:border-teal-400 focus:outline-none">
-              <option value="">-- 請選擇學號 --</option>
+            <label for="studentIdSelect" class="block text-sm font-black text-[#182230] mb-2">② 選擇你的學號</label>
+            <select id="studentIdSelect" class="w-full rounded-2xl bg-white border-[2.5px] border-[#182230] text-[#182230] px-4 py-3 text-base font-bold shadow-[0_3px_0_#182230] focus:outline-none focus:bg-amber-50">
+              <option value="">-- 請選擇學號（1 - 34 號）--</option>
             </select>
           </div>
 
-          <button onclick="startStudentChat()"
-            class="btn-tactile w-full bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-400 hover:to-emerald-400 text-slate-950 font-black text-base py-3.5 rounded-2xl shadow-[0_12px_28px_-8px_rgba(20,184,166,0.6)] border border-teal-200/40">
-            開始與黎家盈通話 🚀
-          </button>
+          <div class="border-t-2 border-dashed border-slate-300 pt-4 space-y-3">
+            <button onclick="startStudentChat()"
+              class="btn-comic w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-black text-base sm:text-lg py-3.5 rounded-2xl tracking-wide">
+              🚀 立即登機，接通黎家盈！
+            </button>
 
-          <button onclick="backToRoleView()"
-            class="w-full text-xs text-slate-400 hover:text-white py-1.5 transition">
-            ← 返回選擇身分
-          </button>
+            <button onclick="backToRoleView()"
+              class="w-full text-xs font-bold text-slate-500 hover:text-[#182230] py-1 transition">
+              ← 返回主頁
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -573,7 +683,7 @@
                 <p id="laiSpeechText" class="text-sm sm:text-base font-medium leading-relaxed whitespace-pre-wrap flex-1"></p>
               </div>
               <!-- 指向黎家盈口部的小尖角 -->
-              <div id="laiSpeechTail" class="absolute -bottom-2 left-1/2 -translate-x-1/2 speech-tail bg-[#fffdf8] border-r-2 border-b-2 border-teal-200/90"></div>
+              <div id="laiSpeechTail" class="absolute -bottom-[10px] left-1/2 -translate-x-1/2 speech-tail bg-[#fffdf8] border-r-[3px] border-b-[3px] border-[#182230]"></div>
             </div>
 
             <!-- 2) 中央放大黎家盈角色舞台（軌道舷窗光環 + 4 種動作） -->
@@ -1524,9 +1634,22 @@
       document.getElementById("roleView").classList.remove("hidden");
     }
 
+    function syncClassChipUI(selectedClass) {
+      document.querySelectorAll("[data-class-chip]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.classChip === selectedClass);
+      });
+    }
+
+    function pickStudentClass(cls) {
+      const sel = document.getElementById("classSelect");
+      if (sel) sel.value = cls;
+      syncClassChipUI(cls);
+    }
+
     function openStudentLogin() {
       hideAllViews();
       document.getElementById("studentLoginView").classList.remove("hidden");
+      syncClassChipUI(document.getElementById("classSelect")?.value || "");
     }
 
     function startStudentChat() {
