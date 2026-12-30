@@ -1015,6 +1015,15 @@
     let activeTtsAudio = null;
     let ttsPlaybackToken = 0;
     let cachedCantoneseVoice = null;
+    const azureTtsAudioCache = new Map(); // 同一段 AI 回覆只呼叫一次 Azure，重聽或切換慢速免重複計費
+    const FIXED_CANTONESE_AUDIO_RULES = [
+      { match: "我是太空人黎家盈。剛從天宮空間站連線給你", src: "./audio/welcome.mp3" },
+      { match: "在天宮空間站看著地球好壯觀", src: "./audio/interact-1.mp3" },
+      { match: "問我改良建議時，我會列點分享", src: "./audio/interact-2.mp3" },
+      { match: "香港研發嘅「天韻相機」好犀利", src: "./audio/interact-3.mp3" },
+      { match: "每次試飛後記得量度載水量", src: "./audio/interact-4.mp3" },
+      { match: "水火箭設計圖要包含四項標準", src: "./audio/standards.mp3" }
+    ];
 
     // 設計圖直接圖上標註 & 試飛問診表狀態
     let latestDrawingSrc = "";
@@ -1550,7 +1559,7 @@
       container.innerHTML = "";
       const welcomeText = `哈囉，${currentClass} 班 ${currentStudentId} 號同學！我是太空人黎家盈。剛從天宮空間站連線給你！你可以點下方「快速提問」或上傳設計圖，跟我一起研究水火箭喔！`;
       appendAstronautBubble(welcomeText, false);
-      setLaiState("happy", { durationMs: 2000 });
+      setLaiState("greet", { durationMs: 3200 });
       showStageBubble({
         label: "黎家盈・天宮太空站即時連線",
         text: welcomeText,
@@ -1606,6 +1615,24 @@
         autoResizeTextarea(inputEl);
         return;
       }
+
+      // 常見固定問題「設計圖 4 項標準」直接即時回覆並播放預存廣東話 MP3（零 API 與 Azure 消耗）
+      if (questionText === "設計圖要包含邊 4 項標準？") {
+        const fixedReply = "水火箭設計圖要包含四項標準：\n1. 形狀、結構同連接方法\n2. 物料名稱同位置\n3. 長度單位（cm / mm）\n4. 運作或受力箭咀\n畫好就可以影相上傳俾我睇啦！";
+        appendStudentBubble(questionText, "");
+        setLatestStudentPreview(questionText, "");
+        appendAstronautBubble(fixedReply, false);
+        setLaiState("happy", { durationMs: 2200 });
+        showStageBubble({
+          label: "👩‍🚀 黎家盈・設計圖 4 項標準",
+          text: fixedReply,
+          mode: "normal",
+          typewriter: true,
+          autoSpeak: autoTtsEnabled
+        });
+        return;
+      }
+
       inputEl.value = questionText;
       sendMessage();
     }
@@ -1694,13 +1721,8 @@
       if ((lowerName.includes("google") && (lowerName.includes("粵") || lowerName.includes("cantonese") || /zh[-_]?hk|yue/i.test(lowerLang)))) return 82;
       if (lowerName.includes("tracy")) return 78;
 
-      // 4. 其他未標示男聲的香港/粵語語音
+      // 4. 其他未標示男聲的香港/粵語語音（嚴格只限廣東話，絕不回退普通話）
       if (/^(zh[-_]?hk|yue[-_]?hk|yue)/i.test(lowerLang)) return 60;
-
-      // 5. 退回溫柔女聲國語語音（若裝置完全未安裝粵語語音包）
-      if (/(hsiaochen|hsiaoyu|mei-?jia|meijia|yating|hanhan|xiaoxiao|曉臻|曉雨|美佳)/i.test(name)) return 30;
-      if (/^zh[-_]?tw/i.test(lowerLang)) return 20;
-      if (/^zh/i.test(lowerLang)) return 10;
       return 0;
     }
 
@@ -1802,10 +1824,10 @@
       const btn = document.getElementById("ttsVoiceModeBtn");
       if (!btn) return;
       if (ttsVoiceMode === "sweet") {
-        btn.textContent = "✨ 甜美女聲";
+        btn.textContent = "✨ Azure 粵語";
         btn.className = "text-[11px] sm:text-xs bg-sky-500/15 hover:bg-sky-500/30 text-sky-200 px-2.5 py-1.5 rounded-lg border border-sky-400/35 transition font-medium";
       } else {
-        btn.textContent = "🎙️ 裝置女聲";
+        btn.textContent = "🎙️ 裝置粵語";
         btn.className = "text-[11px] sm:text-xs bg-slate-800/90 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-lg border border-slate-600/80 transition font-medium";
       }
     }
@@ -1944,95 +1966,130 @@
       }
     }
 
+    function resolveFixedCantoneseAudio(rawText) {
+      const text = String(rawText || "");
+      for (const rule of FIXED_CANTONESE_AUDIO_RULES) {
+        if (text.includes(rule.match)) return rule.src;
+      }
+      return "";
+    }
+
+    function finishTtsUi(token, btnEl) {
+      if (token !== ttsPlaybackToken) return;
+      activeTtsAudio = null;
+      if (activeTtsBtn === btnEl) {
+        resetTtsButtonUI(btnEl);
+        activeTtsBtn = null;
+      }
+      if (!isSending) setLaiState("idle");
+    }
+
+    function setTtsStopBtnUI(btnEl, label = "⏹️ 停止朗讀") {
+      if (!btnEl) return;
+      btnEl.textContent = label;
+      btnEl.className = btnEl.id === "laiBubbleTtsBtn"
+        ? "btn-tactile text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 px-3 py-1 rounded-full font-bold flex items-center gap-1"
+        : "btn-tactile text-[11px] bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 border border-rose-400/50 px-2.5 py-1 rounded-full font-bold flex items-center gap-1";
+    }
+
+    function playAudioSource(src, token, btnEl, onFail) {
+      if (token !== ttsPlaybackToken) return;
+      setLaiState("speaking");
+      setTtsStopBtnUI(btnEl, "⏹️ 停止朗讀");
+
+      const audio = new Audio();
+      audio.src = src;
+      audio.playbackRate = isSlowTts ? 0.82 : 1.0;
+      activeTtsAudio = audio;
+
+      audio.onended = () => finishTtsUi(token, btnEl);
+      audio.onerror = () => {
+        if (token !== ttsPlaybackToken) return;
+        activeTtsAudio = null;
+        if (typeof onFail === "function") onFail();
+        else finishTtsUi(token, btnEl);
+      };
+
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          if (token !== ttsPlaybackToken) return;
+          activeTtsAudio = null;
+          if (typeof onFail === "function") onFail();
+          else finishTtsUi(token, btnEl);
+        });
+      }
+    }
+
     function speakWithDeviceFemaleVoice(spoken, token, btnEl, isAutoTrigger = false) {
-      if (!("speechSynthesis" in window)) {
-        if (token === ttsPlaybackToken) {
-          if (activeTtsBtn === btnEl) {
-            resetTtsButtonUI(btnEl);
-            activeTtsBtn = null;
-          }
-          if (!isSending) setLaiState("idle");
+      const voice = cachedCantoneseVoice || pickCantoneseVoice();
+      // 嚴格只限廣東話：若裝置沒有香港廣東話語音，絕不退回普通話
+      if (!("speechSynthesis" in window) || !voice) {
+        finishTtsUi(token, btnEl);
+        if (!isAutoTrigger) {
+          alert("此裝置未安裝廣東話語音，請切換回「✨ Azure 粵語」收聽黎家盈廣東話朗讀。");
         }
-        if (!isAutoTrigger) alert("此瀏覽器暫不支援語音朗讀功能。");
         return;
       }
 
       setLaiState("speaking");
+      setTtsStopBtnUI(btnEl, "⏹️ 停止朗讀");
       const utterance = new SpeechSynthesisUtterance(spoken);
       utterance.lang = "zh-HK";
+      utterance.voice = voice;
       utterance.rate = isSlowTts ? 0.8 : 1.02;
-      utterance.pitch = 1.08;
+      utterance.pitch = 1.06;
 
-      const voice = cachedCantoneseVoice || pickCantoneseVoice();
-      if (voice) utterance.voice = voice;
-
-      const finishDeviceSpeech = () => {
-        if (token === ttsPlaybackToken) {
-          if (activeTtsBtn === btnEl) {
-            resetTtsButtonUI(btnEl);
-            activeTtsBtn = null;
-          }
-          if (!isSending) setLaiState("idle");
-        }
-      };
-
-      utterance.onend = finishDeviceSpeech;
-      utterance.onerror = finishDeviceSpeech;
-
+      utterance.onend = () => finishTtsUi(token, btnEl);
+      utterance.onerror = () => finishTtsUi(token, btnEl);
       window.speechSynthesis.speak(utterance);
     }
 
-    function playCloudCantoneseFemale(spoken, token, btnEl, isAutoTrigger = false) {
-      const chunks = splitSpeechChunks(spoken, 140);
-      let idx = 0;
+    async function playAzureCantoneseTts(spoken, token, btnEl, isAutoTrigger = false) {
+      const fallback = () => speakWithDeviceFemaleVoice(spoken, token, btnEl, isAutoTrigger);
 
-      function fallbackToDevice() {
-        if (token !== ttsPlaybackToken) return;
-        if (activeTtsAudio) {
-          try { activeTtsAudio.pause(); } catch (e) {}
-          activeTtsAudio = null;
-        }
-        speakWithDeviceFemaleVoice(spoken, token, btnEl, isAutoTrigger);
+      // 1. 檢查前端記憶體快取（同一段 AI 回覆重播或切換慢速不重複呼叫 Azure）
+      const cachedSrc = azureTtsAudioCache.get(spoken);
+      if (cachedSrc) {
+        playAudioSource(cachedSrc, token, btnEl, fallback);
+        return;
       }
 
-      function playNext() {
+      // 2. 透過 GAS 後端呼叫 Azure AI Speech (zh-HK-HiuGaaiNeural)
+      const gasUrl = getGasUrl();
+      if (!isValidGasUrl(gasUrl)) {
+        fallback();
+        return;
+      }
+
+      if (btnEl) setTtsStopBtnUI(btnEl, "⏳ 合成粵語中...");
+
+      try {
+        const res = await fetch(gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "tts", text: spoken })
+        });
         if (token !== ttsPlaybackToken) return;
-        if (idx >= chunks.length) {
-          activeTtsAudio = null;
-          if (activeTtsBtn === btnEl) {
-            resetTtsButtonUI(btnEl);
-            activeTtsBtn = null;
+
+        const data = await res.json();
+        if (token !== ttsPlaybackToken) return;
+
+        if (data && data.status === "success" && data.audioBase64) {
+          const dataUri = `data:${data.mimeType || "audio/mpeg"};base64,${data.audioBase64}`;
+          if (azureTtsAudioCache.size > 40) {
+            const firstKey = azureTtsAudioCache.keys().next().value;
+            azureTtsAudioCache.delete(firstKey);
           }
-          if (!isSending) setLaiState("idle");
-          return;
+          azureTtsAudioCache.set(spoken, dataUri);
+          playAudioSource(dataUri, token, btnEl, fallback);
+        } else {
+          fallback();
         }
-
-        setLaiState("speaking");
-        const q = encodeURIComponent(chunks[idx]);
-        const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-HK&q=${q}`;
-        const audio = new Audio();
-        audio.referrerPolicy = "no-referrer";
-        audio.src = url;
-        audio.playbackRate = isSlowTts ? 0.82 : 1.03;
-        activeTtsAudio = audio;
-
-        audio.onended = () => {
-          if (token !== ttsPlaybackToken) return;
-          idx++;
-          playNext();
-        };
-
-        audio.onerror = () => {
-          fallbackToDevice();
-        };
-
-        const playPromise = audio.play();
-        if (playPromise && typeof playPromise.catch === "function") {
-          playPromise.catch(() => fallbackToDevice());
-        }
+      } catch (err) {
+        if (token !== ttsPlaybackToken) return;
+        fallback();
       }
-
-      playNext();
     }
 
     function speakReply(rawText, btnEl, isAutoTrigger = false) {
@@ -2047,27 +2104,83 @@
       const myToken = ttsPlaybackToken;
       if (btnEl) {
         activeTtsBtn = btnEl;
-        btnEl.textContent = "⏹️ 停止朗讀";
-        btnEl.className = btnEl.id === "laiBubbleTtsBtn"
-          ? "btn-tactile text-[11px] bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 px-3 py-1 rounded-full font-bold flex items-center gap-1"
-          : "btn-tactile text-[11px] bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 border border-rose-400/50 px-2.5 py-1 rounded-full font-bold flex items-center gap-1";
+        setTtsStopBtnUI(btnEl, "⏹️ 停止朗讀");
       }
 
-      setLaiState("speaking");
-      const voice = cachedCantoneseVoice || pickCantoneseVoice();
-      if (ttsVoiceMode === "sweet" && !isNeuralCantoneseFemaleVoice(voice)) {
-        playCloudCantoneseFemale(spoken, myToken, btnEl, isAutoTrigger);
+      // 優先播放預先存好的固定對白靜態 MP3（零 Azure 額度消耗、即時出聲）
+      const fixedAudioSrc = resolveFixedCantoneseAudio(rawText);
+      if (fixedAudioSrc) {
+        playAudioSource(fixedAudioSrc, myToken, btnEl, () => {
+          if (ttsVoiceMode === "sweet") {
+            playAzureCantoneseTts(spoken, myToken, btnEl, isAutoTrigger);
+          } else {
+            speakWithDeviceFemaleVoice(spoken, myToken, btnEl, isAutoTrigger);
+          }
+        });
+        return;
+      }
+
+      // AI 即時生成的回覆才交給 Azure AI Speech（香港廣東話女聲）
+      if (ttsVoiceMode === "sweet") {
+        playAzureCantoneseTts(spoken, myToken, btnEl, isAutoTrigger);
       } else {
         speakWithDeviceFemaleVoice(spoken, myToken, btnEl, isAutoTrigger);
       }
     }
 
     /******************************************************************
-     * 6B. 天宮視訊舞台：角色 4 種動作狀態機、口部彈出泡泡與歷史抽屜
+     * 6B. 天宮視訊舞台：角色 5 款 AI 手勢動圖狀態機、口部彈出泡泡與歷史抽屜
      ******************************************************************/
+    const LAI_ANIMATION_SRC = {
+      idle: "./lai-avatar.png",
+      greet: "./animations/lai-greet.gif",
+      speaking: "./animations/lai-chat.gif",
+      chat: "./animations/lai-chat.gif",
+      happy: "./animations/lai-good.gif",
+      good: "./animations/lai-good.gif",
+      thinking: "./animations/lai-improve.gif",
+      improve: "./animations/lai-improve.gif",
+      angry: "./animations/lai-angry.gif"
+    };
+
+    // 預載入 5 款黎家盈動態 GIF，切換動作時零閃爍
+    (function preloadLaiAnimations() {
+      const seen = new Set();
+      Object.values(LAI_ANIMATION_SRC).forEach(src => {
+        if (seen.has(src)) return;
+        seen.add(src);
+        const img = new Image();
+        img.src = src;
+      });
+    })();
+
+    function detectLaiReplyMood(replyText, annotations = []) {
+      const text = String(replyText || "");
+      // 1. 婉拒無關話題／提醒專心課堂 -> 可愛生氣提醒
+      if (/(無關|離題|回到課堂|專心|返嚟.*課堂|只可以傾|請回到|無關話題|唔好講.*無關)/i.test(text)) {
+        return "angry";
+      }
+      // 2. 設計圖全數已做到 ✅ -> 做得好讚好
+      if (Array.isArray(annotations) && annotations.length > 0) {
+        const hasMissing = annotations.some(a => a && a.status !== "ok");
+        return hasMissing ? "improve" : "good";
+      }
+      // 3. 有待補充（❓）或改良方向建議 -> 思考與改進
+      if (text.includes("❓") || /(改良方向|改良建議|需補充|改善|可以試下|建議你|再完善|缺少)/i.test(text)) {
+        return "improve";
+      }
+      // 4. 讚賞表現 -> 做得好讚好
+      if (/(做得好|好棒|好清晰|太棒|非常好|全對|齊晒|犀利|優秀|很棒|真棒|讚)/i.test(text)) {
+        return "good";
+      }
+      // 5. 一般太空／科學對話 -> 自然聊天講解
+      return "chat";
+    }
+
     function setLaiState(state, options = {}) {
       const rig = document.getElementById("laiCharacterRig");
       const tag = document.getElementById("laiStateTag");
+      const img = document.getElementById("laiCharacterImg");
       if (!rig || !tag) return;
 
       if (laiStateTimer) {
@@ -2079,20 +2192,39 @@
       rig.dataset.state = state;
       rig.dataset.scanning = scanning ? "true" : "false";
 
-      if (state === "thinking") {
+      // 根據狀態切換對應的黎家盈透明動態 GIF（或待命原圖）
+      if (img) {
+        const nextSrc = LAI_ANIMATION_SRC[state] || LAI_ANIMATION_SRC.idle;
+        if (img.getAttribute("src") !== nextSrc) {
+          img.setAttribute("src", nextSrc);
+        }
+      }
+
+      if (state === "greet") {
+        tag.textContent = "👋 哈囉小工程師！歡迎登上天宮太空站！";
+        tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-teal-950/85 border border-teal-300/55 text-teal-100 shadow transition";
+      } else if (state === "thinking") {
         tag.textContent = scanning
           ? "🔍 正在掃描檢視水火箭設計圖..."
           : "🛰️ 天宮訊號接收中，正在思考...";
-        tag.className = "mt-1 text-[11px] font-bold px-3 py-0.5 rounded-full bg-amber-950/85 border border-amber-400/45 text-amber-200 shadow transition";
-      } else if (state === "speaking") {
-        tag.textContent = "🎙️ 黎家盈正用廣東話同你講解中...";
-        tag.className = "mt-1 text-[11px] font-bold px-3 py-0.5 rounded-full bg-sky-900/90 border border-sky-300/60 text-sky-100 shadow transition";
-      } else if (state === "happy") {
-        tag.textContent = "🌟 收到啦！一齊動手研究水火箭！";
-        tag.className = "mt-1 text-[11px] font-bold px-3 py-0.5 rounded-full bg-emerald-950/85 border border-emerald-400/45 text-emerald-200 shadow transition";
+        tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-amber-950/85 border border-amber-400/45 text-amber-200 shadow transition";
+      } else if (state === "improve") {
+        tag.textContent = "💡 諗到改良好點子啦！一齊試下優化！";
+        tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-amber-950/85 border border-amber-300/55 text-amber-100 shadow transition";
+      } else if (state === "speaking" || state === "chat") {
+        tag.textContent = state === "speaking"
+          ? "🎙️ 黎家盈正用廣東話同你講解中..."
+          : "💬 黎家盈同你傾緊水火箭科學！";
+        tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-sky-900/90 border border-sky-300/60 text-sky-100 shadow transition";
+      } else if (state === "happy" || state === "good") {
+        tag.textContent = "🌟 做得好呀！好有太空工程師風範！";
+        tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-emerald-950/85 border border-emerald-400/50 text-emerald-100 shadow transition";
+      } else if (state === "angry") {
+        tag.textContent = "😤 專心水火箭課堂任務呀小工程師！";
+        tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-rose-950/85 border border-rose-400/55 text-rose-100 shadow transition";
       } else {
         tag.textContent = "✨ 天宮連線待命中（點我互動）";
-        tag.className = "mt-1 text-[11px] font-medium px-3 py-0.5 rounded-full bg-slate-900/85 border border-sky-400/30 text-sky-200 shadow transition";
+        tag.className = "mt-1 text-[11px] font-medium px-3.5 py-1 rounded-full bg-slate-900/85 border border-sky-400/30 text-sky-200 shadow transition";
       }
 
       if (options.durationMs && options.durationMs > 0) {
@@ -2308,10 +2440,12 @@
 
     function triggerLaiInteract() {
       if (isSending) return;
-      const line = LAI_INTERACT_LINES[laiInteractIndex % LAI_INTERACT_LINES.length];
+      const idx = laiInteractIndex % LAI_INTERACT_LINES.length;
+      const line = LAI_INTERACT_LINES[idx];
+      const interactMoods = ["greet", "improve", "good", "chat"];
       laiInteractIndex++;
       stopSpeechSynthesis();
-      setLaiState("happy", { durationMs: 1900 });
+      setLaiState(interactMoods[idx], { durationMs: 2800 });
       launchSpaceConfetti(document.getElementById("laiCharacterRig"), 10);
       showStageBubble({
         label: "👩‍🚀 黎家盈・太空站小互動",
@@ -2415,8 +2549,12 @@
 
         appendAstronautBubble(data.reply, false, hasPhoto ? visionImg : "", annotations);
 
+        const replyMood = detectLaiReplyMood(data.reply, annotations);
+        if (replyMood === "good") {
+          launchSpaceConfetti(document.getElementById("laiCharacterRig"), 16);
+        }
         if (!autoTtsEnabled) {
-          setLaiState("happy", { durationMs: 2000 });
+          setLaiState(replyMood, { durationMs: 4200 });
         }
         showStageBubble({
           label: "黎家盈・天宮太空站即時回覆",
