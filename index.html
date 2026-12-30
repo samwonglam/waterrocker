@@ -551,60 +551,97 @@
       </div>
     </section>
 
-    <!-- ================= 畫面 1：學生登入介面（天宮太空站登機證） ================= -->
-    <section id="studentLoginView" class="hidden flex-1 flex items-center justify-center p-4">
-      <div class="storybook-card rounded-[2rem] max-w-md w-full overflow-hidden relative">
-        <!-- 登機證頂部色帶 -->
-        <div class="bg-[#14b8a6] border-b-[3px] border-[#182230] px-6 py-4 flex items-center justify-between text-white">
-          <div>
-            <p class="font-mono-tech text-[10px] font-bold tracking-[0.2em] text-teal-100 uppercase">TIANGONG BOARDING PASS</p>
-            <h2 class="text-xl font-black tracking-wide mt-0.5">太空站登機證</h2>
-          </div>
-          <div class="w-14 h-14 rounded-2xl bg-[#fffbf2] border-[2.5px] border-[#182230] overflow-hidden shadow-sm shrink-0 flex items-end justify-center">
-            <img src="./animations/lai-greet.gif" onerror="this.onerror=null;this.src='./lai-avatar.png';" alt="黎家盈頭像" class="w-full h-full object-contain" />
-          </div>
-        </div>
+    <!-- ================= 畫面 1：學生登入介面（互動水火箭發射台登機證） ================= -->
+    <section id="studentLoginView" class="hidden flex-1 flex items-center justify-center p-3 sm:p-6">
+      <div class="max-w-3xl w-full grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
 
-        <div class="p-6 sm:p-7 space-y-5">
-          <!-- 1-Tap 班別快速點選按鈕（同步 #classSelect） -->
-          <div>
-            <label for="classSelect" class="block text-sm font-black text-[#182230] mb-2">① 點選你的班別</label>
-            <div id="classChipGroup" class="grid grid-cols-5 gap-2 mb-2.5">
-              <button type="button" onclick="pickStudentClass('5A')" data-class-chip="5A" class="class-chip rounded-xl py-2.5 text-sm font-black">5A</button>
-              <button type="button" onclick="pickStudentClass('5B')" data-class-chip="5B" class="class-chip rounded-xl py-2.5 text-sm font-black">5B</button>
-              <button type="button" onclick="pickStudentClass('5C')" data-class-chip="5C" class="class-chip rounded-xl py-2.5 text-sm font-black">5C</button>
-              <button type="button" onclick="pickStudentClass('5D')" data-class-chip="5D" class="class-chip rounded-xl py-2.5 text-sm font-black">5D</button>
-              <button type="button" onclick="pickStudentClass('5E')" data-class-chip="5E" class="class-chip rounded-xl py-2.5 text-sm font-black">5E</button>
+        <!-- 左側：黎家盈登機引導＋即時火箭充氣進度 -->
+        <div class="md:col-span-5 flex flex-col items-center text-center space-y-3">
+          <div class="relative bg-[#fffbf2] text-[#182230] border-[3px] border-[#182230] rounded-[1.4rem] px-4 py-3 shadow-[0_6px_0_#182230] w-full max-w-[270px]">
+            <p id="loginGuideSpeech" class="text-sm font-extrabold leading-snug">
+              揀咗班別同學號，我哋就即刻打氣發射水火箭上太空站啦！
+            </p>
+            <div class="absolute -bottom-[10px] left-1/2 -translate-x-1/2 w-4 h-4 bg-[#fffbf2] border-r-[3px] border-b-[3px] border-[#182230] rotate-45"></div>
+          </div>
+
+          <div class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
+            <div class="orbit-ring-spin absolute inset-1 rounded-full border-2 border-dashed border-amber-200/55 pointer-events-none"></div>
+            <div class="absolute inset-4 rounded-full bg-[radial-gradient(circle_at_50%_45%,rgba(253,224,71,0.34),rgba(20,184,166,0.22)_60%,transparent_76%)] pointer-events-none"></div>
+            <img id="loginLaiImg" src="./animations/lai-greet.gif" onerror="this.onerror=null;this.src='./lai-avatar.png';" alt="黎家盈迎賓"
+              class="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_12px_20px_rgba(8,18,40,0.55)]" />
+          </div>
+
+          <!-- 即時登機進度條（互動感） -->
+          <div class="w-full max-w-[260px] bg-slate-950/65 border-2 border-white/20 rounded-2xl p-3 backdrop-blur-md">
+            <div class="flex items-center justify-between text-[11px] font-black mb-1.5">
+              <span class="text-amber-200">🚀 登機準備進度</span>
+              <span id="loginReadyBadge" class="text-teal-200">0 / 2 步</span>
             </div>
-            <select id="classSelect" onchange="syncClassChipUI(this.value)" class="sr-only" aria-label="選擇班別">
-              <option value="">-- 請選擇班別 --</option>
-              <option value="5A">5A 班</option>
-              <option value="5B">5B 班</option>
-              <option value="5C">5C 班</option>
-              <option value="5D">5D 班</option>
-              <option value="5E">5E 班</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="studentIdSelect" class="block text-sm font-black text-[#182230] mb-2">② 選擇你的學號</label>
-            <select id="studentIdSelect" class="w-full rounded-2xl bg-white border-[2.5px] border-[#182230] text-[#182230] px-4 py-3 text-base font-bold shadow-[0_3px_0_#182230] focus:outline-none focus:bg-amber-50">
-              <option value="">-- 請選擇學號（1 - 34 號）--</option>
-            </select>
-          </div>
-
-          <div class="border-t-2 border-dashed border-slate-300 pt-4 space-y-3">
-            <button onclick="startStudentChat()"
-              class="btn-comic w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-black text-base sm:text-lg py-3.5 rounded-2xl tracking-wide">
-              🚀 立即登機，接通黎家盈！
-            </button>
-
-            <button onclick="backToRoleView()"
-              class="w-full text-xs font-bold text-slate-500 hover:text-[#182230] py-1 transition">
-              ← 返回主頁
-            </button>
+            <div class="w-full h-3 rounded-full bg-slate-800 border border-white/15 overflow-hidden">
+              <div id="loginProgressBar" class="h-full w-[12%] rounded-full bg-gradient-to-r from-teal-400 via-amber-300 to-orange-400 transition-all duration-300"></div>
+            </div>
+            <p id="loginBoardingSummary" class="text-[11px] text-sky-100/90 font-bold mt-1.5 truncate">未揀班別同學號</p>
           </div>
         </div>
+
+        <!-- 右側：實體手繪感登機證主卡 -->
+        <div class="md:col-span-7 storybook-card rounded-[2rem] overflow-hidden relative">
+          <!-- 登機證頂部色帶 -->
+          <div class="bg-[#14b8a6] border-b-[3px] border-[#182230] px-5 py-3.5 flex items-center justify-between text-white">
+            <div>
+              <p class="font-mono-tech text-[10px] font-bold tracking-[0.2em] text-teal-100 uppercase">TIANGONG LAUNCHPAD PASS</p>
+              <h2 class="text-lg sm:text-xl font-black tracking-wide">天宮太空站登機證</h2>
+            </div>
+            <span class="bg-[#fde047] text-[#182230] border-2 border-[#182230] rounded-xl px-2.5 py-1 text-xs font-black">小五科學</span>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-4">
+            <!-- ① 1-Tap 班別快速點選 -->
+            <div>
+              <label for="classSelect" class="block text-sm font-black text-[#182230] mb-2">① 撳一下揀你嘅班別</label>
+              <div id="classChipGroup" class="grid grid-cols-5 gap-2">
+                <button type="button" onclick="pickStudentClass('5A')" data-class-chip="5A" class="class-chip rounded-xl py-2.5 text-sm font-black">5A</button>
+                <button type="button" onclick="pickStudentClass('5B')" data-class-chip="5B" class="class-chip rounded-xl py-2.5 text-sm font-black">5B</button>
+                <button type="button" onclick="pickStudentClass('5C')" data-class-chip="5C" class="class-chip rounded-xl py-2.5 text-sm font-black">5C</button>
+                <button type="button" onclick="pickStudentClass('5D')" data-class-chip="5D" class="class-chip rounded-xl py-2.5 text-sm font-black">5D</button>
+                <button type="button" onclick="pickStudentClass('5E')" data-class-chip="5E" class="class-chip rounded-xl py-2.5 text-sm font-black">5E</button>
+              </div>
+              <select id="classSelect" onchange="syncClassChipUI(this.value)" class="sr-only" aria-label="選擇班別">
+                <option value="">-- 請選擇班別 --</option>
+                <option value="5A">5A 班</option>
+                <option value="5B">5B 班</option>
+                <option value="5C">5C 班</option>
+                <option value="5D">5D 班</option>
+                <option value="5E">5E 班</option>
+              </select>
+            </div>
+
+            <!-- ② 1-Tap 太空艙座位學號格（1 - 34 號） -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="studentIdSelect" class="block text-sm font-black text-[#182230]">② 撳一下揀你嘅學號</label>
+                <span id="selectedSeatTag" class="text-xs font-black text-teal-800 bg-teal-100 border border-teal-300 rounded-full px-2.5 py-0.5">未揀學號</span>
+              </div>
+              <div id="seatNumberGrid" class="grid grid-cols-7 sm:grid-cols-9 gap-1.5 max-h-40 overflow-y-auto space-scroll pr-1 p-1"></div>
+              <select id="studentIdSelect" onchange="syncSeatChipUI(this.value)" class="sr-only" aria-label="選擇學號">
+                <option value="">-- 請選擇學號（1 - 34 號）--</option>
+              </select>
+            </div>
+
+            <div class="border-t-2 border-dashed border-slate-300 pt-3.5 space-y-2.5">
+              <button id="launchLoginBtn" onclick="startStudentChat()"
+                class="btn-comic w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-black text-base sm:text-lg py-3.5 rounded-2xl tracking-wide flex items-center justify-center gap-2">
+                <span>🚀 點火發射！即刻搵黎家盈</span>
+              </button>
+
+              <button onclick="backToRoleView()"
+                class="w-full text-xs font-bold text-slate-500 hover:text-[#182230] py-1 transition">
+                ← 返去主頁
+              </button>
+            </div>
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -727,6 +764,26 @@
               </div>
               <span class="shrink-0 text-xs font-black bg-teal-400 text-slate-950 px-3.5 py-1.5 rounded-full shadow">
                 🔍 查看標記
+              </span>
+            </div>
+
+            <!-- 2C) 超基本水火箭參考圖樣卡（當學生圖畫得太潦草或缺少大部分標準時自動出現） -->
+            <div id="basicRocketRefBanner" onclick="openBasicRocketRefModal()" class="btn-comic hidden relative z-10 w-full max-w-xl mx-auto bg-[#fffbf2] hover:bg-[#fef9c3] text-[#182230] rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="shrink-0 w-12 h-12 rounded-xl bg-amber-200 border-2 border-[#182230] flex items-center justify-center text-2xl">
+                  ✏️
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-black text-[#182230]">
+                    💡 黎家盈幫你畫咗張「超基本水火箭參考圖樣」！
+                  </p>
+                  <p class="text-[11px] text-slate-600 font-bold mt-0.5 truncate">
+                    唔使怕難！撳入嚟睇住基本輪廓同 4 項標記位置，自己補返資料就得啦！
+                  </p>
+                </div>
+              </div>
+              <span class="shrink-0 text-xs font-black bg-[#f97316] text-white border-2 border-[#182230] px-3 py-1.5 rounded-xl">
+                睇參考圖 ➔
               </span>
             </div>
 
@@ -1054,6 +1111,93 @@
     </div>
   </div>
 
+  <!-- ================= 彈窗：超基本水火箭參考圖樣（照顧繪圖起步困難同學，不代寫答案） ================= -->
+  <div id="basicRocketRefModal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 z-50" onclick="closeBasicRocketRefModal()">
+    <div class="storybook-card rounded-[2rem] max-w-2xl w-full max-h-[92vh] overflow-y-auto space-scroll p-5 sm:p-6 space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3 border-b-2 border-dashed border-slate-300 pb-3">
+        <div>
+          <span class="inline-block bg-amber-300 border-2 border-[#182230] text-[#182230] text-[11px] font-black px-2.5 py-0.5 rounded-lg mb-1">
+            ✏️ 黎家盈手繪起步參考
+          </span>
+          <h3 class="text-lg sm:text-xl font-black text-[#182230]">超基本水火箭參考圖樣</h3>
+          <p class="text-xs text-slate-600 font-bold mt-0.5">你可以照住呢個簡單輪廓畫，再喺「＿＿＿」空白位填返你自己揀嘅物料同量度數值！</p>
+        </div>
+        <button type="button" onclick="closeBasicRocketRefModal()" class="btn-comic bg-white hover:bg-rose-100 text-[#182230] rounded-xl px-3 py-1.5 text-xs font-black shrink-0">
+          ✕ 關閉
+        </button>
+      </div>
+
+      <!-- 筆記簿方格紙背景＋超基本水火箭線條示意圖 -->
+      <div class="rounded-2xl border-[3px] border-[#182230] bg-[#fffdf7] p-3 sm:p-4 overflow-hidden"
+        style="background-image: linear-gradient(rgba(148,163,184,0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.16) 1px, transparent 1px); background-size: 20px 20px;">
+        <svg viewBox="0 0 640 420" class="w-full h-auto block" role="img" aria-label="超基本水火箭參考圖樣">
+          <!-- 向上飛行方向箭咀（標準 4：運作或受力箭咀） -->
+          <g stroke="#0f766e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="320" y1="62" x2="320" y2="20" />
+            <polyline points="308,34 320,20 332,34" />
+          </g>
+          <text x="342" y="38" fill="#0f766e" font-size="15" font-weight="900">④ 飛行方向箭咀（向上推！）</text>
+
+          <!-- 火箭機頭（圓錐形） -->
+          <polygon points="320,74 268,156 372,156" fill="#fed7aa" stroke="#182230" stroke-width="4" stroke-linejoin="round" />
+
+          <!-- 火箭主體（膠樽箭身） -->
+          <rect x="268" y="156" width="104" height="162" rx="14" fill="#ffffff" stroke="#182230" stroke-width="4" />
+
+          <!-- 樽內水位示意（虛線＋淺藍水） -->
+          <path d="M270,236 Q295,228 320,236 T370,236 L370,308 Q370,316 360,316 L280,316 Q270,316 270,308 Z" fill="#bae6fd" opacity="0.82" />
+          <path d="M270,236 Q295,228 320,236 T370,236" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="6,5" />
+          <text x="320" y="280" text-anchor="middle" fill="#0369a1" font-size="14" font-weight="900">水（____ 毫升）</text>
+          <text x="320" y="204" text-anchor="middle" fill="#475569" font-size="13" font-weight="700">壓縮空氣</text>
+
+          <!-- 左右對稱尾翼 -->
+          <polygon points="268,246 218,322 268,310" fill="#99f6e4" stroke="#182230" stroke-width="4" stroke-linejoin="round" />
+          <polygon points="372,246 422,322 372,310" fill="#99f6e4" stroke="#182230" stroke-width="4" stroke-linejoin="round" />
+
+          <!-- 底部噴嘴 -->
+          <polygon points="300,318 340,318 332,340 308,340" fill="#cbd5e1" stroke="#182230" stroke-width="4" stroke-linejoin="round" />
+
+          <!-- 向下噴水反作用力箭咀（標準 4） -->
+          <g stroke="#e11d48" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="320" y1="350" x2="320" y2="394" />
+            <polyline points="308,380 320,394 332,380" />
+          </g>
+          <text x="342" y="384" fill="#be123c" font-size="15" font-weight="900">④ 水向下噴出（反作用力）</text>
+
+          <!-- 左側標註 1：機頭物料與連接 -->
+          <line x1="176" y1="118" x2="286" y2="118" stroke="#182230" stroke-width="2.5" stroke-dasharray="5,4" />
+          <circle cx="286" cy="118" r="4.5" fill="#f97316" />
+          <rect x="16" y="88" width="160" height="58" rx="12" fill="#fff4dd" stroke="#182230" stroke-width="2.5" />
+          <text x="28" y="112" fill="#182230" font-size="14" font-weight="900">①② 機頭形狀＋物料</text>
+          <text x="28" y="134" fill="#475569" font-size="13" font-weight="700">物料：＿＿＿＿＿</text>
+
+          <!-- 左側標註 2：尾翼與連接方法 -->
+          <line x1="176" y1="286" x2="236" y2="286" stroke="#182230" stroke-width="2.5" stroke-dasharray="5,4" />
+          <circle cx="236" cy="286" r="4.5" fill="#14b8a6" />
+          <rect x="16" y="252" width="160" height="68" rx="12" fill="#ecfdf5" stroke="#182230" stroke-width="2.5" />
+          <text x="28" y="276" fill="#182230" font-size="14" font-weight="900">①② 尾翼＋連接方法</text>
+          <text x="28" y="296" fill="#475569" font-size="12.5" font-weight="700">物料：＿＿＿＿＿</text>
+          <text x="28" y="313" fill="#475569" font-size="12.5" font-weight="700">用咩貼實：＿＿＿</text>
+
+          <!-- 右側標註 3：箭身高度與長度單位（標準 3：cm/mm） -->
+          <g stroke="#1d4ed8" stroke-width="2.5">
+            <line x1="454" y1="74" x2="454" y2="340" />
+            <line x1="444" y1="74" x2="464" y2="74" />
+            <line x1="444" y1="340" x2="464" y2="340" />
+          </g>
+          <rect x="468" y="172" width="156" height="68" rx="12" fill="#eff6ff" stroke="#182230" stroke-width="2.5" />
+          <text x="480" y="196" fill="#1d4ed8" font-size="14" font-weight="900">③ 記得寫長度單位！</text>
+          <text x="480" y="218" fill="#182230" font-size="13" font-weight="700">總長：＿＿＿ cm</text>
+          <text x="480" y="234" fill="#64748b" font-size="11.5" font-weight="700">（或用 mm 標示）</text>
+        </svg>
+      </div>
+
+      <div class="bg-teal-50 border-2 border-[#182230] rounded-2xl p-3.5 text-xs sm:text-sm text-[#182230] font-bold leading-relaxed">
+        👩‍🚀 <span class="text-teal-800 font-black">黎家盈貼士：</span>畫好基本外框之後，記住補齊 4 樣嘢（① 形狀同連接、② 物料名稱、③ cm/mm 尺寸、④ 受力箭咀），再影相上傳俾我幫你 check 啦！
+      </div>
+    </div>
+  </div>
+
   <!-- ================= 設計圖放大與圖上標註檢視 Modal ================= -->
   <div id="imgLightbox" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50" onclick="closeLightbox()">
     <div class="bg-slate-900 border border-sky-400/35 text-slate-100 rounded-2xl p-3 sm:p-4 max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl gap-2.5" onclick="event.stopPropagation()">
@@ -1127,8 +1271,8 @@
     let cachedCantoneseVoice = null;
     const azureTtsAudioCache = new Map(); // 同一段 AI 回覆只呼叫一次 Azure，重聽或切換慢速免重複計費
     const FIXED_CANTONESE_AUDIO_RULES = [
-      { match: "我是太空人黎家盈。剛從天宮空間站連線給你", src: "./audio/welcome.mp3" },
-      { match: "在天宮空間站看著地球好壯觀", src: "./audio/interact-1.mp3" },
+      { match: "啱啱從天宮空間站連線俾你", src: "./audio/welcome.mp3" },
+      { match: "喺天宮空間站望住地球好壯觀", src: "./audio/interact-1.mp3" },
       { match: "問我改良建議時，我會列點分享", src: "./audio/interact-2.mp3" },
       { match: "香港研發嘅「天韻相機」好犀利", src: "./audio/interact-3.mp3" },
       { match: "每次試飛後記得量度載水量", src: "./audio/interact-4.mp3" },
@@ -1142,26 +1286,37 @@
     let lightboxPinsVisible = true;
     let wizardSelectedIssues = new Set();
 
-    // 角色視訊舞台狀態機與互動語錄
+    // 角色視訊舞台狀態機與互動語錄（地道香港廣東話口語）
     let laiStateTimer = null;
     let typewriterTimer = null;
     let historyTurnCount = 0;
     let currentStageReplyText = "";
     let laiInteractIndex = 0;
     const LAI_INTERACT_LINES = [
-      "哈囉小工程師！在天宮空間站看著地球好壯觀，你的水火箭設計圖畫好未呀？",
+      "哈囉小工程師！喺天宮空間站望住地球好壯觀，你張水火箭設計圖畫好未呀？",
       "小貼士：問我改良建議時，我會列點分享最少 3 個改良方向同科學原理，幫你一步步優化！",
       "香港研發嘅「天韻相機」好犀利㗎！你哋做好實驗紀錄，將來都可以成為太空科學家！",
       "每次試飛後記得量度載水量、發射角度同飛行距離，再返嚟同我討論呀！"
     ];
 
-    // 初始化學號 1 - 34
+    // 初始化學號 1 - 34（同時建立太空艙一鍵點選座位格）
     const idSelect = document.getElementById("studentIdSelect");
+    const seatGrid = document.getElementById("seatNumberGrid");
     for (let i = 1; i <= 34; i++) {
       const opt = document.createElement("option");
       opt.value = i;
       opt.textContent = `${i} 號`;
       idSelect.appendChild(opt);
+
+      if (seatGrid) {
+        const sBtn = document.createElement("button");
+        sBtn.type = "button";
+        sBtn.dataset.seatChip = String(i);
+        sBtn.className = "class-chip rounded-lg py-1.5 text-xs font-black";
+        sBtn.textContent = String(i);
+        sBtn.onclick = () => pickStudentSeat(String(i));
+        seatGrid.appendChild(sBtn);
+      }
     }
 
     function getGasUrl() {
@@ -1476,6 +1631,123 @@
         rocketGroup.rotation.z = 0.65;
         scene.add(rocketGroup);
 
+        // 強化 3D 視覺 1：大型互動 3D 透明膠樽水火箭（內含水柱、鼻錐、4 片尾翼與噴射水霧粒子）
+        const heroRocket = new THREE.Group();
+        const bottleMat = new THREE.MeshPhongMaterial({
+          color: 0xe0f2fe,
+          emissive: 0x0ea5e9,
+          emissiveIntensity: 0.14,
+          transparent: true,
+          opacity: 0.58,
+          shininess: 110
+        });
+        const waterMat = new THREE.MeshPhongMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0284c7,
+          emissiveIntensity: 0.35,
+          transparent: true,
+          opacity: 0.85,
+          shininess: 90
+        });
+        const noseCoralMat = new THREE.MeshPhongMaterial({ color: 0xf97316, emissive: 0x9a3412, emissiveIntensity: 0.25, shininess: 65 });
+        const finTealMat = new THREE.MeshPhongMaterial({ color: 0x14b8a6, emissive: 0x0f766e, emissiveIntensity: 0.22, shininess: 60 });
+        const nozzleMat = new THREE.MeshPhongMaterial({ color: 0x1e293b, shininess: 50 });
+
+        const hBottle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.55, 24), bottleMat);
+        heroRocket.add(hBottle);
+        const hWater = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.72, 22), waterMat);
+        hWater.position.y = -0.36;
+        heroRocket.add(hWater);
+        const hNose = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.85, 24), noseCoralMat);
+        hNose.position.y = 1.2;
+        heroRocket.add(hNose);
+        const hCollar = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.055, 10, 24), noseCoralMat);
+        hCollar.rotation.x = Math.PI / 2;
+        hCollar.position.y = 0.77;
+        heroRocket.add(hCollar);
+        const hNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.16, 0.28, 16), nozzleMat);
+        hNozzle.position.y = -0.9;
+        heroRocket.add(hNozzle);
+
+        for (let f = 0; f < 4; f++) {
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.48), finTealMat);
+          const ang = (f * Math.PI) / 2;
+          fin.position.set(Math.cos(ang) * 0.52, -0.52, Math.sin(ang) * 0.52);
+          fin.rotation.y = -ang;
+          heroRocket.add(fin);
+        }
+
+        // 噴射水柱粒子（48 顆發光水花與氣泡）
+        const jetCount = 48;
+        const jetGeo = new THREE.BufferGeometry();
+        const jetPos = new Float32Array(jetCount * 3);
+        const jetSpeed = new Float32Array(jetCount);
+        for (let j = 0; j < jetCount; j++) {
+          jetPos[j * 3] = (Math.random() - 0.5) * 0.24;
+          jetPos[j * 3 + 1] = -1.05 - Math.random() * 1.9;
+          jetPos[j * 3 + 2] = (Math.random() - 0.5) * 0.24;
+          jetSpeed[j] = 1.6 + Math.random() * 2.2;
+        }
+        jetGeo.setAttribute("position", new THREE.BufferAttribute(jetPos, 3));
+        const jetMat = new THREE.PointsMaterial({
+          color: 0x7dd3fc,
+          size: 0.22,
+          map: starTexture,
+          transparent: true,
+          opacity: 0.9,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+        const jetPoints = new THREE.Points(jetGeo, jetMat);
+        heroRocket.add(jetPoints);
+
+        heroRocket.position.set(6.2, -0.3, 1.2);
+        heroRocket.rotation.z = 0.34;
+        scene.add(heroRocket);
+
+        // 強化 3D 視覺 2：左上角暖金光環行星（土星風格）
+        const saturnGroup = new THREE.Group();
+        const saturnBody = new THREE.Mesh(
+          new THREE.SphereGeometry(1.15, 32, 32),
+          new THREE.MeshPhongMaterial({ color: 0xfbbf24, emissive: 0x92400e, emissiveIntensity: 0.22, shininess: 24 })
+        );
+        const saturnRing = new THREE.Mesh(
+          new THREE.RingGeometry(1.55, 2.25, 48),
+          new THREE.MeshBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+        );
+        saturnRing.rotation.x = Math.PI * 0.38;
+        saturnRing.rotation.y = 0.25;
+        saturnGroup.add(saturnBody, saturnRing);
+        saturnGroup.position.set(-7.6, 4.1, -6.5);
+        scene.add(saturnGroup);
+
+        // 強化 3D 視覺 3：14 顆漂浮發光金色星星晶體
+        const floatingGems = [];
+        const gemGeo = new THREE.OctahedronGeometry(0.16, 0);
+        const gemColors = [0xfde047, 0x5eead4, 0xfdba74, 0x7dd3fc];
+        for (let g = 0; g < 14; g++) {
+          const gemMat = new THREE.MeshPhongMaterial({
+            color: gemColors[g % gemColors.length],
+            emissive: gemColors[g % gemColors.length],
+            emissiveIntensity: 0.35,
+            shininess: 80
+          });
+          const gem = new THREE.Mesh(gemGeo, gemMat);
+          const baseX = (Math.random() - 0.5) * 18;
+          const baseY = (Math.random() - 0.5) * 10;
+          const baseZ = -2.5 - Math.random() * 5.5;
+          gem.position.set(baseX, baseY, baseZ);
+          gem.userData = { baseY, phase: Math.random() * Math.PI * 2, speed: 0.8 + Math.random() * 1.1 };
+          scene.add(gem);
+          floatingGems.push(gem);
+        }
+
+        // 點擊班別／學號／點火按鈕時觸發 3D 水火箭加速衝刺特效
+        let rocketBoostEnergy = 0;
+        window.triggerRocketBoost = function (power = 1.0) {
+          rocketBoostEnergy = Math.min(2.2, rocketBoostEnergy + power);
+        };
+
         // 流星軌跡
         const meteorGeo = new THREE.BufferGeometry();
         const meteorPos = new Float32Array([0, 0, 0, -1.6, 0.65, 0]);
@@ -1491,8 +1763,8 @@
         // 滑鼠微視差
         let targetMouseX = 0, targetMouseY = 0;
         window.addEventListener("pointermove", (e) => {
-          targetMouseX = (e.clientX / window.innerWidth - 0.5) * 0.75;
-          targetMouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
+          targetMouseX = (e.clientX / window.innerWidth - 0.5) * 0.9;
+          targetMouseY = (e.clientY / window.innerHeight - 0.5) * 0.6;
         }, { passive: true });
 
         // 視窗大小自適應
@@ -1509,14 +1781,14 @@
           const elapsed = clock.getElapsedTime();
 
           // 地球與雲層緩慢自轉
-          earthMesh.rotation.y += dt * 0.022;
-          cloudMesh.rotation.y += dt * 0.031;
+          earthMesh.rotation.y += dt * 0.024;
+          cloudMesh.rotation.y += dt * 0.034;
 
           // 星海緩慢流動、星光微閃與視差
-          starGroup.rotation.y += dt * 0.004;
+          starGroup.rotation.y += dt * 0.005;
           nearStars.material.opacity = 0.72 + Math.sin(elapsed * 2.1) * 0.16;
-          camera.position.x += (targetMouseX - camera.position.x) * 0.03;
-          camera.position.y += (-targetMouseY - camera.position.y) * 0.03;
+          camera.position.x += (targetMouseX - camera.position.x) * 0.035;
+          camera.position.y += (-targetMouseY - camera.position.y) * 0.035;
           camera.lookAt(0, 0, -4);
 
           // 太空站沿弧形軌道緩緩巡航
@@ -1526,7 +1798,7 @@
           stationGroup.position.set(x, y, -4.5);
           stationGroup.rotation.y = elapsed * 0.12;
 
-          // 3D 迷你水火箭柔和弧線巡航
+          // 遠景 3D 迷你水火箭柔和弧線巡航
           const rPhase = ((elapsed * 0.045) + 0.35) % 1;
           const rx = 10.5 - rPhase * 21;
           const ry = -1.6 + Math.sin(rPhase * Math.PI) * 4.4;
@@ -1535,12 +1807,42 @@
           rocketGroup.rotation.y = elapsed * 0.9;
           rFlame.scale.y = 0.8 + Math.sin(elapsed * 22) * 0.25;
 
+          // 前景大型互動 3D 水火箭（浮動 + 點火加速 + 水花噴射）
+          rocketBoostEnergy = Math.max(0, rocketBoostEnergy - dt * 1.35);
+          const isNarrow = window.innerWidth < 900;
+          const baseRocketX = isNarrow ? 3.8 : 6.4;
+          heroRocket.position.x = baseRocketX + Math.sin(elapsed * 0.9) * 0.28;
+          heroRocket.position.y = -0.35 + Math.sin(elapsed * 1.6) * 0.35 + rocketBoostEnergy * 1.15;
+          heroRocket.rotation.y = elapsed * (0.7 + rocketBoostEnergy * 2.4);
+          heroRocket.rotation.z = 0.32 + Math.sin(elapsed * 1.2) * 0.07;
+
+          const jp = jetGeo.attributes.position.array;
+          for (let j = 0; j < jetCount; j++) {
+            jp[j * 3 + 1] -= dt * jetSpeed[j] * (1 + rocketBoostEnergy * 2.2);
+            if (jp[j * 3 + 1] < -2.9 - rocketBoostEnergy * 0.8) {
+              jp[j * 3] = (Math.random() - 0.5) * (0.22 + rocketBoostEnergy * 0.14);
+              jp[j * 3 + 1] = -1.02;
+              jp[j * 3 + 2] = (Math.random() - 0.5) * (0.22 + rocketBoostEnergy * 0.14);
+            }
+          }
+          jetGeo.attributes.position.needsUpdate = true;
+          jetMat.size = 0.22 + rocketBoostEnergy * 0.14;
+
+          // 土星光環與漂浮金色星晶緩慢旋轉
+          saturnGroup.rotation.y += dt * 0.15;
+          saturnGroup.position.y = 4.1 + Math.sin(elapsed * 0.7) * 0.18;
+          floatingGems.forEach(gem => {
+            gem.rotation.x += dt * 0.8;
+            gem.rotation.y += dt * 1.1;
+            gem.position.y = gem.userData.baseY + Math.sin(elapsed * gem.userData.speed + gem.userData.phase) * 0.28;
+          });
+
           // 偶發流星
           if (!meteorActive && elapsed > nextMeteorTime) {
             meteorActive = true;
             meteorLife = 0;
             meteorLine.position.set((Math.random() - 0.3) * 10, 3.5 + Math.random() * 3, -9);
-            nextMeteorTime = elapsed + 6 + Math.random() * 8;
+            nextMeteorTime = elapsed + 5 + Math.random() * 7;
           }
           if (meteorActive) {
             meteorLife += dt * 1.4;
@@ -1634,32 +1936,90 @@
       document.getElementById("roleView").classList.remove("hidden");
     }
 
+    function updateLoginReadinessUI() {
+      const cls = document.getElementById("classSelect")?.value || "";
+      const sid = document.getElementById("studentIdSelect")?.value || "";
+      const badge = document.getElementById("loginReadyBadge");
+      const bar = document.getElementById("loginProgressBar");
+      const summary = document.getElementById("loginBoardingSummary");
+      const seatTag = document.getElementById("selectedSeatTag");
+      const speech = document.getElementById("loginGuideSpeech");
+      const laiImg = document.getElementById("loginLaiImg");
+
+      const doneSteps = (cls ? 1 : 0) + (sid ? 1 : 0);
+      if (badge) badge.textContent = doneSteps === 2 ? "✅ 準備升空！" : `${doneSteps} / 2 步`;
+      if (bar) bar.style.width = doneSteps === 0 ? "12%" : (doneSteps === 1 ? "56%" : "100%");
+      if (seatTag) seatTag.textContent = sid ? `已揀 ${sid} 號` : "未揀學號";
+
+      if (doneSteps === 2) {
+        if (summary) summary.textContent = `🚀 ${cls} 班 ${sid} 號・充氣完畢，可以發射！`;
+        if (speech) speech.textContent = `太好啦！${cls} 班 ${sid} 號小工程師準備好未？撳下面粒橙色掣就發射上太空站啦！`;
+        if (laiImg && laiImg.getAttribute("src") !== "./animations/lai-good.gif") {
+          laiImg.setAttribute("src", "./animations/lai-good.gif");
+        }
+      } else if (cls) {
+        if (summary) summary.textContent = `已揀 ${cls} 班，仲差揀學號！`;
+        if (speech) speech.textContent = `好叻呀！揀咗 ${cls} 班，跟住撳一下你嘅學號就搞掂啦！`;
+        if (laiImg && laiImg.getAttribute("src") !== "./animations/lai-greet.gif") {
+          laiImg.setAttribute("src", "./animations/lai-greet.gif");
+        }
+      } else if (sid) {
+        if (summary) summary.textContent = `已揀 ${sid} 號，仲差揀班別！`;
+        if (speech) speech.textContent = `揀咗 ${sid} 號啦，記得撳返你係邊一班（5A–5E）呀！`;
+      } else {
+        if (summary) summary.textContent = "未揀班別同學號";
+        if (speech) speech.textContent = "揀咗班別同學號，我哋就即刻打氣發射水火箭上太空站啦！";
+        if (laiImg && laiImg.getAttribute("src") !== "./animations/lai-greet.gif") {
+          laiImg.setAttribute("src", "./animations/lai-greet.gif");
+        }
+      }
+    }
+
     function syncClassChipUI(selectedClass) {
       document.querySelectorAll("[data-class-chip]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.classChip === selectedClass);
       });
+      updateLoginReadinessUI();
+    }
+
+    function syncSeatChipUI(selectedSeat) {
+      document.querySelectorAll("[data-seat-chip]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.seatChip === String(selectedSeat));
+      });
+      updateLoginReadinessUI();
     }
 
     function pickStudentClass(cls) {
       const sel = document.getElementById("classSelect");
       if (sel) sel.value = cls;
       syncClassChipUI(cls);
+      if (typeof window.triggerRocketBoost === "function") window.triggerRocketBoost(0.75);
+    }
+
+    function pickStudentSeat(seat) {
+      const sel = document.getElementById("studentIdSelect");
+      if (sel) sel.value = seat;
+      syncSeatChipUI(seat);
+      if (typeof window.triggerRocketBoost === "function") window.triggerRocketBoost(0.95);
     }
 
     function openStudentLogin() {
       hideAllViews();
       document.getElementById("studentLoginView").classList.remove("hidden");
       syncClassChipUI(document.getElementById("classSelect")?.value || "");
+      syncSeatChipUI(document.getElementById("studentIdSelect")?.value || "");
+      if (typeof window.triggerRocketBoost === "function") window.triggerRocketBoost(0.6);
     }
 
     function startStudentChat() {
       const cls = document.getElementById("classSelect").value;
       const sid = document.getElementById("studentIdSelect").value;
       if (!cls || !sid) {
-        alert("請先選擇你的班別和學號！");
+        alert("唔該先撳一下揀你嘅班別同學號呀！");
         return;
       }
 
+      if (typeof window.triggerRocketBoost === "function") window.triggerRocketBoost(1.9);
       stopTypewriter();
       stopSpeechSynthesis();
       currentClass = cls;
@@ -1680,7 +2040,7 @@
 
       const container = document.getElementById("chatContainer");
       container.innerHTML = "";
-      const welcomeText = `哈囉，${currentClass} 班 ${currentStudentId} 號同學！我是太空人黎家盈。剛從天宮空間站連線給你！你可以點下方「快速提問」或上傳設計圖，跟我一起研究水火箭喔！`;
+      const welcomeText = `哈囉，${currentClass} 班 ${currentStudentId} 號同學！我係太空人黎家盈，啱啱從天宮空間站連線俾你！你可以點下面「快速提問」或者上傳設計圖，同我一齊研究水火箭呀！`;
       appendAstronautBubble(welcomeText, false);
       setLaiState("greet", { durationMs: 3200 });
       showStageBubble({
@@ -2552,13 +2912,25 @@
       const thumbImg = document.getElementById("latestStudentThumb");
       const textEl = document.getElementById("latestStudentText");
       const banner = document.getElementById("annotatedDrawingBanner");
+      const refBanner = document.getElementById("basicRocketRefBanner");
       if (bar) bar.classList.add("hidden");
       if (thumbWrap) thumbWrap.classList.add("hidden");
       if (thumbImg) thumbImg.src = "";
       if (textEl) textEl.textContent = "";
       if (banner) banner.classList.add("hidden");
+      if (refBanner) refBanner.classList.add("hidden");
       latestDrawingSrc = "";
       latestDrawingAnnotations = [];
+    }
+
+    function openBasicRocketRefModal() {
+      const m = document.getElementById("basicRocketRefModal");
+      if (m) m.classList.remove("hidden");
+    }
+
+    function closeBasicRocketRefModal() {
+      const m = document.getElementById("basicRocketRefModal");
+      if (m) m.classList.add("hidden");
     }
 
     function triggerLaiInteract() {
@@ -2666,8 +3038,15 @@
         removeWaitingBubble();
 
         const annotations = Array.isArray(data.drawingAnnotations) ? data.drawingAnnotations : [];
+        const missingCount = annotations.filter(a => a && a.status !== "ok").length;
+        const needsBasicRef = hasPhoto && (Boolean(data.needsBasicReference) || missingCount >= 3);
+
         if (hasPhoto && annotations.length > 0) {
           showAnnotatedDrawingBanner(visionImg, annotations);
+        }
+        const refBanner = document.getElementById("basicRocketRefBanner");
+        if (refBanner) {
+          refBanner.classList.toggle("hidden", !needsBasicRef);
         }
 
         appendAstronautBubble(data.reply, false, hasPhoto ? visionImg : "", annotations);
