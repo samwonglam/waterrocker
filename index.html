@@ -192,6 +192,35 @@
       animation: orbit-spin 28s linear infinite;
     }
 
+    /* ================= 地球電波致電太空人轉場動畫 ================= */
+    @keyframes radio-wave-up {
+      0% { transform: translateY(0) scale(0.55); opacity: 0.95; }
+      100% { transform: translateY(-150px) scale(1.65); opacity: 0; }
+    }
+    .radio-wave-arc {
+      transform-origin: center bottom;
+      animation: radio-wave-up 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .radio-wave-arc.wave-2 { animation-delay: 0.5s; }
+    .radio-wave-arc.wave-3 { animation-delay: 1.0s; }
+
+    @keyframes signal-packet-rise {
+      0% { stroke-dashoffset: 240; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .signal-beam-path {
+      stroke-dasharray: 10 10;
+      animation: signal-packet-rise 1.2s linear infinite;
+    }
+
+    @keyframes call-avatar-ring {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 18px rgba(56, 189, 248, 0); }
+    }
+    .call-avatar-ring {
+      animation: call-avatar-ring 1.2s ease-in-out infinite;
+    }
+
     /* 通訊狀態燈 */
     @keyframes pulse-live {
       0%, 100% { opacity: 1; transform: scale(1); }
@@ -471,122 +500,214 @@
   <!-- 主介面容器（置於背景之上） -->
   <div class="relative z-10 min-h-screen flex flex-col">
 
-    <!-- ================= 畫面 0：入口角色選擇（NASA 太空總署任務控制室風格） ================= -->
-    <section id="roleView" class="flex-1 flex items-center justify-center p-4 sm:p-8">
-      <div id="roleHeroCard" class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+    <!-- ================= 畫面 0：地面太空總署任務控制中心（Ground Mission Control） ================= -->
+    <section id="roleView" class="flex-1 flex flex-col justify-center p-3 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+      <div id="roleHeroCard" class="rounded-[1.5rem] overflow-hidden border-2 border-slate-300/30 bg-[#071329]/90 backdrop-blur-xl shadow-[0_32px_80px_-20px_rgba(2,6,23,0.9)]">
 
-        <!-- 左側：黎家盈動態揮手迎賓＋真實水火箭發射台實況監視器 -->
-        <div class="lg:col-span-5 flex flex-col items-center justify-center relative space-y-3">
-          <!-- 漫畫感歡迎語氣泡 -->
-          <div class="relative z-20 bg-white text-[#0a1428] border-[2.5px] border-[#0b3d91] rounded-2xl px-5 py-3 shadow-[0_6px_0_#072963] max-w-[310px] text-center">
-            <p class="text-sm sm:text-[15px] font-extrabold leading-snug">
-              哈囉小工程師！準備好喺發射台設計你支水火箭未呀？
-            </p>
-            <div class="absolute -bottom-[9px] left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-r-[2.5px] border-b-[2.5px] border-[#0b3d91] rotate-45"></div>
-          </div>
-
-          <!-- NASA 軌道光圈與活潑揮手 GIF -->
-          <div class="relative flex items-center justify-center w-60 h-60 sm:w-64 sm:h-64">
-            <div class="orbit-ring-spin absolute inset-1 rounded-full border-2 border-dashed border-sky-300/50 pointer-events-none"></div>
-            <div class="absolute inset-5 rounded-full bg-[radial-gradient(circle_at_50%_40%,rgba(56,189,248,0.34),rgba(11,61,145,0.28)_60%,transparent_76%)] pointer-events-none"></div>
-            <img src="./animations/lai-greet.gif" onerror="this.onerror=null;this.src='./lai-avatar.png';" alt="香港預備太空人 黎家盈 揮手打招呼"
-              class="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_14px_24px_rgba(2,6,23,0.68)]" />
-          </div>
-
-          <!-- 真實水火箭發射台實況監視器（NASA 風格） -->
-          <div class="w-full max-w-[310px] rounded-2xl overflow-hidden border border-sky-400/45 bg-slate-950/85 shadow-2xl">
-            <div class="flex items-center justify-between px-3 py-1.5 bg-[#0b3d91] text-[10px] font-mono-tech font-bold tracking-wider text-white">
-              <span class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-[#fc3d21] pulse-dot"></span>
-                PAD-HK · LIVE WATER ROCKET
-              </span>
-              <span class="text-sky-200">H2O THRUST</span>
+        <!-- 地面太空總署頂部指揮室狀態條 -->
+        <div class="bg-[#0b3d91] border-b-4 border-[#fc3d21] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 text-white">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-[#fc3d21] border-2 border-white flex items-center justify-center font-mono-tech font-black text-xs shadow">
+              HK
             </div>
-            <div class="relative aspect-video bg-slate-900">
-              <img src="./animations/bg-water-rocket-launch.gif" alt="真實水火箭發射實況動圖"
-                class="w-full h-full object-cover" />
-              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent px-3 py-1.5 flex items-center justify-between text-[10px] font-mono-tech text-sky-100">
-                <span>PRESSURE: 60 PSI</span>
-                <span>WATER: 1/3 VOL</span>
+            <div>
+              <div class="font-mono-tech text-[10px] sm:text-[11px] font-bold tracking-[0.18em] text-sky-200 uppercase">
+                HONG KONG GROUND SPACE CONTROL · 深空通訊地面總署
               </div>
+              <div class="text-xs sm:text-sm font-black text-white">香港小學五年級科學科・水火箭工程任務</div>
             </div>
+          </div>
+          <div class="flex items-center gap-3 font-mono-tech text-[11px] font-bold">
+            <span class="hidden sm:inline-flex items-center gap-1.5 bg-slate-950/45 border border-sky-300/35 px-2.5 py-1 rounded-lg text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+              GROUND DISH: ONLINE
+            </span>
+            <span class="bg-slate-950/45 border border-sky-300/35 px-2.5 py-1 rounded-lg text-sky-100">
+              FREQ 2.48 GHz · <span id="roleOrbitClock">HK --:--</span>
+            </span>
           </div>
         </div>
 
-        <!-- 右側：NASA 任務簡報主控卡 -->
-        <div class="lg:col-span-7 storybook-card rounded-[1.75rem] overflow-hidden relative">
-          <!-- NASA 頂部任務控制色帶 -->
-          <div class="bg-[#0b3d91] px-6 py-3.5 flex flex-wrap items-center justify-between gap-2 text-white border-b-4 border-[#fc3d21]">
-            <div class="flex items-center gap-2.5">
-              <span class="w-8 h-8 rounded-full bg-[#fc3d21] border-2 border-white flex items-center justify-center font-mono-tech font-black text-xs shadow">HK</span>
-              <div>
-                <div class="font-mono-tech text-[10px] font-bold tracking-[0.2em] text-sky-200 uppercase">MISSION CONTROL · H2O-ROCKET-05</div>
-                <div class="text-xs font-bold text-white">香港小學五年級科學科・工程設計</div>
-              </div>
-            </div>
-            <span class="font-mono-tech text-[11px] font-bold text-sky-100 bg-slate-950/40 border border-sky-300/35 rounded-lg px-2.5 py-1">
-              ALT 400 KM · <span id="roleOrbitClock">HK --:--</span>
-            </span>
-          </div>
+        <!-- 地面太空總署雙螢幕控制台主體 -->
+        <div class="grid grid-cols-1 lg:grid-cols-12">
 
-          <div class="p-6 sm:p-8 space-y-6">
-            <!-- 主標題與簡介 -->
+          <!-- 左側主控台（7欄）：地面簡報＋真實水火箭發射台監視器＋連線發射掣 -->
+          <div class="lg:col-span-7 bg-[#f8fafc] text-[#0a1428] p-5 sm:p-8 flex flex-col justify-between space-y-5">
             <div class="space-y-3">
-              <h1 class="text-3xl sm:text-4xl font-black text-[#0a1428] tracking-tight leading-tight">
+              <div class="inline-flex items-center gap-2 font-mono-tech text-[11px] font-bold text-[#0b3d91] bg-sky-100 border border-sky-300 px-2.5 py-1 rounded-md">
+                <span>📡 GROUND STATION → TIANGONG ORBIT (400 KM)</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-black text-[#0a1428] tracking-tight leading-tight">
                 水火箭工程顧問：<span class="ink-highlight">黎家盈</span>
               </h1>
-              <p class="text-[15px] sm:text-base text-slate-700 font-medium leading-relaxed">
-                歡迎進入水火箭任務控制室！影相上傳你的水火箭設計圖，立即獲得<strong class="text-[#0b3d91] font-black">圖上即時標記批改</strong>，仲可以用地道廣東話同黎家盈研究反作用力同試飛改良！
+              <p class="text-sm sm:text-[15px] text-slate-700 font-medium leading-relaxed">
+                歡迎嚟到<strong class="text-[#0b3d91] font-black">香港地面太空總署</strong>！喺地面站揀好你嘅班別同學號，就可以發射深空電波直接打電話俾軌道上嘅黎家盈，一齊批改設計圖同改良水火箭！
               </p>
             </div>
 
-            <!-- 3 步 NASA 飛行任務流程 -->
-            <div class="grid grid-cols-3 gap-2.5 text-left">
-              <div class="bg-slate-50 border border-slate-300 rounded-xl p-3 relative overflow-hidden">
-                <div class="font-mono-tech text-[10px] font-black text-[#fc3d21] tracking-wider">STEP 01</div>
-                <div class="text-xs sm:text-sm font-black text-[#0a1428] mt-0.5">繪製藍圖</div>
-                <div class="text-[11px] text-slate-600 mt-0.5">標齊 4 項標準</div>
+            <!-- 地面發射台實況監視器（真實水火箭發射 GIF） -->
+            <div class="rounded-xl overflow-hidden border-2 border-[#0b3d91] bg-slate-950 shadow-lg">
+              <div class="flex items-center justify-between px-3 py-1.5 bg-[#0b3d91] text-[10px] font-mono-tech font-bold text-white">
+                <span class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-[#fc3d21] pulse-dot"></span>
+                  GROUND LAUNCHPAD CAM 01 · 水火箭發射台實況
+                </span>
+                <span class="text-sky-200">H2O THRUST TEST</span>
               </div>
-              <div class="bg-slate-50 border border-slate-300 rounded-xl p-3 relative overflow-hidden">
-                <div class="font-mono-tech text-[10px] font-black text-[#0b3d91] tracking-wider">STEP 02</div>
-                <div class="text-xs sm:text-sm font-black text-[#0a1428] mt-0.5">視覺掃描</div>
-                <div class="text-[11px] text-slate-600 mt-0.5">圖上 ✅ / ❓ 提示</div>
-              </div>
-              <div class="bg-slate-50 border border-slate-300 rounded-xl p-3 relative overflow-hidden">
-                <div class="font-mono-tech text-[10px] font-black text-sky-700 tracking-wider">STEP 03</div>
-                <div class="text-xs sm:text-sm font-black text-[#0a1428] mt-0.5">試飛推進</div>
-                <div class="text-[11px] text-slate-600 mt-0.5">改良飛得更遠</div>
+              <div class="relative aspect-[16/8] sm:aspect-[16/7] bg-slate-900">
+                <img src="./animations/bg-water-rocket-launch.gif" alt="地面發射台真實水火箭發射實況"
+                  class="w-full h-full object-cover" />
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent px-3 py-1.5 flex items-center justify-between text-[10px] font-mono-tech text-sky-100">
+                  <span>LAUNCHPAD: HK-P5-PAD01</span>
+                  <span>PRESSURE: 60 PSI · READY</span>
+                </div>
               </div>
             </div>
 
-            <!-- 主次分明按鈕區：NASA 紅主發射鍵 + 教師後台次鍵 -->
+            <!-- 地面站主操作按鈕 -->
             <div class="space-y-3 pt-1">
               <button onclick="openStudentLogin()"
-                class="btn-comic w-full bg-[#fc3d21] hover:bg-[#d92d14] text-white rounded-2xl px-6 py-4 flex items-center justify-between gap-4 text-left">
+                class="btn-comic w-full bg-[#fc3d21] hover:bg-[#d92d14] text-white rounded-xl px-5 py-4 flex items-center justify-between gap-4 text-left">
                 <div class="flex items-center gap-3.5">
-                  <span class="w-12 h-12 rounded-xl bg-white/15 border border-white/35 flex items-center justify-center text-2xl shrink-0">🚀</span>
+                  <span class="w-11 h-11 rounded-lg bg-white/15 border border-white/35 flex items-center justify-center text-2xl shrink-0">📡</span>
                   <div>
-                    <div class="font-mono-tech text-[10px] font-bold tracking-[0.2em] text-orange-100 uppercase">GO FOR LAUNCH</div>
-                    <div class="text-lg sm:text-xl font-black tracking-wide leading-tight">學生進入任務控制室</div>
+                    <div class="font-mono-tech text-[10px] font-bold tracking-[0.18em] text-orange-100 uppercase">ESTABLISH EARTH-TO-SPACE CALL</div>
+                    <div class="text-lg sm:text-xl font-black tracking-wide leading-tight">進入地面站・致電黎家盈</div>
                   </div>
                 </div>
                 <span class="text-2xl font-black shrink-0">➜</span>
               </button>
 
-              <div class="flex items-center justify-between gap-3 pt-1">
-                <span class="text-xs text-slate-600 font-bold">🎙️ 支援 Azure 香港廣東話女聲即時互動</span>
+              <div class="flex items-center justify-between gap-3">
+                <span class="text-xs text-slate-600 font-bold">🎙️ 全程地道廣東話語音＋圖上即時標記</span>
                 <button onclick="openTeacherModal()"
-                  class="btn-comic bg-[#0b3d91] hover:bg-[#072963] text-white rounded-xl px-4 py-2 text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0">
+                  class="btn-comic bg-[#0b3d91] hover:bg-[#072963] text-white rounded-lg px-3.5 py-2 text-xs font-black flex items-center gap-1.5 shrink-0">
                   <span>👩‍🏫</span>
-                  <span>教師後台</span>
+                  <span>教師控制台</span>
                 </button>
               </div>
             </div>
           </div>
-        </div>
 
+          <!-- 右側深空連線螢幕（5欄）：軌道待命畫面＋黎家盈揮手待接聽 -->
+          <div class="lg:col-span-5 bg-[#061229] p-5 sm:p-7 flex flex-col justify-between items-center text-center border-t lg:border-t-0 lg:border-l border-sky-400/25 relative overflow-hidden">
+            <div class="w-full flex items-center justify-between font-mono-tech text-[10px] text-sky-300 border-b border-sky-400/20 pb-2.5">
+              <span class="flex items-center gap-1.5 font-bold">
+                <span class="w-2 h-2 rounded-full bg-amber-400 pulse-dot"></span>
+                ORBITAL LINK · STANDBY
+              </span>
+              <span>TIANGONG · 400 KM</span>
+            </div>
+
+            <div class="my-4 flex flex-col items-center">
+              <div class="relative bg-white text-[#0a1428] border-2 border-[#0b3d91] rounded-2xl px-4 py-2.5 shadow-lg max-w-[260px] mb-3">
+                <p class="text-xs sm:text-sm font-extrabold leading-snug">
+                  地面站收到未呀？揀好班別學號就打電話上嚟太空站搵我啦！
+                </p>
+                <div class="absolute -bottom-[8px] left-1/2 -translate-x-1/2 w-3.5 h-3.5 bg-white border-r-2 border-b-2 border-[#0b3d91] rotate-45"></div>
+              </div>
+
+              <div class="relative flex items-center justify-center w-52 h-52 sm:w-56 sm:h-56">
+                <div class="orbit-ring-spin absolute inset-1 rounded-full border border-dashed border-sky-300/45 pointer-events-none"></div>
+                <div class="absolute inset-5 rounded-full bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.28),rgba(11,61,145,0.22)_60%,transparent_75%)] pointer-events-none"></div>
+                <img src="./animations/lai-greet.gif" onerror="this.onerror=null;this.src='./lai-avatar.png';" alt="黎家盈於天宮空間站等待地面站連線"
+                  class="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_12px_22px_rgba(0,0,0,0.65)]" />
+              </div>
+            </div>
+
+            <div class="w-full grid grid-cols-3 gap-2 pt-3 border-t border-sky-400/20 font-mono-tech text-[10px]">
+              <div class="bg-slate-900/80 border border-sky-400/20 rounded-lg p-2">
+                <div class="text-sky-400 font-bold">STEP 01</div>
+                <div class="text-white font-sans font-bold mt-0.5">畫設計圖</div>
+              </div>
+              <div class="bg-slate-900/80 border border-sky-400/20 rounded-lg p-2">
+                <div class="text-amber-300 font-bold">STEP 02</div>
+                <div class="text-white font-sans font-bold mt-0.5">圖上批改</div>
+              </div>
+              <div class="bg-slate-900/80 border border-sky-400/20 rounded-lg p-2">
+                <div class="text-emerald-300 font-bold">STEP 03</div>
+                <div class="text-white font-sans font-bold mt-0.5">試飛改良</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
       </div>
     </section>
+
+    <!-- ================= 轉場動畫：地球地面站發射電波致電太空人黎家盈 ================= -->
+    <div id="uplinkTransitionModal" class="hidden fixed inset-0 z-50 bg-[#040a18]/96 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center">
+      <div class="max-w-lg w-full flex flex-col items-center space-y-4">
+        <div class="font-mono-tech text-xs font-bold tracking-[0.22em] text-sky-300 uppercase flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#fc3d21] pulse-dot"></span>
+          <span>DEEP SPACE UPLINK · EARTH TO TIANGONG</span>
+        </div>
+
+        <!-- 地球發射電波 → 軌道黎家盈接聽 SVG 動畫舞台 -->
+        <div class="relative w-full max-w-md h-80 sm:h-96 flex flex-col items-center justify-between py-2">
+          <!-- 上方：軌道上的黎家盈來電頭像 -->
+          <div class="relative z-10 flex flex-col items-center">
+            <div id="uplinkAstronautRing" class="call-avatar-ring w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-4 border-sky-300 overflow-hidden shadow-2xl flex items-end justify-center">
+              <img id="uplinkLaiImg" src="./animations/lai-greet.gif" onerror="this.onerror=null;this.src='./lai-avatar.png';" alt="黎家盈接聽通話" class="h-[95%] w-auto object-contain" />
+            </div>
+            <span class="mt-2 font-mono-tech text-[11px] font-bold text-sky-200 bg-[#0b3d91] border border-sky-300/50 px-3 py-0.5 rounded-full">
+              🛰️ TIANGONG STATION · 400 KM
+            </span>
+          </div>
+
+          <!-- 中間：上升電波束＋地球地面站雷達天線 SVG -->
+          <svg viewBox="0 0 360 220" class="w-full h-48 sm:h-52 overflow-visible" aria-hidden="true">
+            <!-- 垂直深空電波傳輸線 -->
+            <line x1="180" y1="175" x2="180" y2="10" stroke="#38bdf8" stroke-width="3" class="signal-beam-path" />
+
+            <!-- 3 層由地球向上擴散嘅電波弧線 -->
+            <g class="radio-wave-arc">
+              <path d="M 145 162 Q 180 136 215 162" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+            </g>
+            <g class="radio-wave-arc wave-2">
+              <path d="M 135 165 Q 180 132 225 165" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+            <g class="radio-wave-arc wave-3">
+              <path d="M 145 162 Q 180 136 215 162" fill="none" stroke="#fc3d21" stroke-width="3" stroke-linecap="round" />
+            </g>
+
+            <!-- 地球藍色弧線與大氣光暈 -->
+            <defs>
+              <radialGradient id="earthArcGrad" cx="50%" cy="0%" r="90%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="35%" stop-color="#0b3d91" />
+                <stop offset="100%" stop-color="#040a18" />
+              </radialGradient>
+            </defs>
+            <path d="M 20 215 Q 180 155 340 215 Z" fill="url(#earthArcGrad)" stroke="#7dd3fc" stroke-width="2.5" />
+
+            <!-- 香港地面太空總署雷達碟形天線 -->
+            <g transform="translate(180, 178)">
+              <rect x="-5" y="0" width="10" height="14" rx="2" fill="#e2e8f0" />
+              <path d="M -22 -4 Q 0 12 22 -4" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" />
+              <line x1="0" y1="3" x2="0" y2="-11" stroke="#fc3d21" stroke-width="2.5" />
+              <circle cx="0" cy="-12" r="4" fill="#fc3d21" />
+            </g>
+            <text x="180" y="210" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="800" font-family="JetBrains Mono, monospace">
+              HONG KONG GROUND STATION (0 KM)
+            </text>
+          </svg>
+        </div>
+
+        <!-- 即時撥號進度文字＋進度條 -->
+        <div class="w-full max-w-sm bg-slate-900/90 border border-sky-400/40 rounded-2xl p-4 space-y-2.5 shadow-xl">
+          <p id="uplinkStatusText" class="text-sm sm:text-base font-black text-white">
+            📡 香港地面站正在發射深空電波...
+          </p>
+          <p id="uplinkCallerBadge" class="text-xs font-bold text-sky-300 font-mono-tech">
+            CALLER: --
+          </p>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="uplinkProgressBar" class="h-full w-[15%] rounded-full bg-gradient-to-r from-[#0b3d91] via-[#38bdf8] to-[#fc3d21] transition-all duration-700"></div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- ================= 畫面 1：學生登入介面（NASA 水火箭發射台機組登機證） ================= -->
     <section id="studentLoginView" class="hidden flex-1 flex items-center justify-center p-3 sm:p-6">
@@ -2060,6 +2181,42 @@
       if (typeof window.triggerRocketBoost === "function") window.triggerRocketBoost(0.6);
     }
 
+    function playEarthToSpaceCallTransition(cls, sid, onDone) {
+      const modal = document.getElementById("uplinkTransitionModal");
+      const statusEl = document.getElementById("uplinkStatusText");
+      const callerEl = document.getElementById("uplinkCallerBadge");
+      const barEl = document.getElementById("uplinkProgressBar");
+      const imgEl = document.getElementById("uplinkLaiImg");
+
+      if (!modal) {
+        onDone();
+        return;
+      }
+
+      if (callerEl) callerEl.textContent = `CALLER: HK GROUND STATION · ${cls} 班 ${sid} 號`;
+      if (statusEl) statusEl.textContent = "📡 香港地面站正在發射深空電波...";
+      if (barEl) barEl.style.width = "18%";
+      if (imgEl) imgEl.setAttribute("src", "./animations/lai-listen.gif");
+
+      modal.classList.remove("hidden");
+
+      setTimeout(() => {
+        if (statusEl) statusEl.textContent = "🛰️ 電波已抵達 400 公里軌道，正在撥通天宮空間站...";
+        if (barEl) barEl.style.width = "64%";
+      }, 900);
+
+      setTimeout(() => {
+        if (statusEl) statusEl.textContent = "📞 黎家盈接聽咗你嘅視訊電話啦！";
+        if (barEl) barEl.style.width = "100%";
+        if (imgEl) imgEl.setAttribute("src", "./animations/lai-greet.gif");
+      }, 1850);
+
+      setTimeout(() => {
+        modal.classList.add("hidden");
+        onDone();
+      }, 2650);
+    }
+
     function startStudentChat() {
       const cls = document.getElementById("classSelect").value;
       const sid = document.getElementById("studentIdSelect").value;
@@ -2084,20 +2241,22 @@
       document.getElementById("studentBadge").textContent = `${currentClass} 班 ${currentStudentId} 號`;
       document.getElementById("studentSubTitle").textContent = `水火箭工程顧問｜${currentClass} 班 ${currentStudentId} 號連線中`;
 
-      hideAllViews();
-      document.getElementById("studentChatView").classList.remove("hidden");
+      playEarthToSpaceCallTransition(cls, sid, () => {
+        hideAllViews();
+        document.getElementById("studentChatView").classList.remove("hidden");
 
-      const container = document.getElementById("chatContainer");
-      container.innerHTML = "";
-      const welcomeText = `哈囉，${currentClass} 班 ${currentStudentId} 號同學！我係太空人黎家盈，啱啱從天宮空間站連線俾你！你可以點下面「快速提問」或者上傳設計圖，同我一齊研究水火箭呀！`;
-      appendAstronautBubble(welcomeText, false);
-      setLaiState("greet", { durationMs: 3200 });
-      showStageBubble({
-        label: "黎家盈・天宮太空站即時連線",
-        text: welcomeText,
-        mode: "normal",
-        typewriter: true,
-        autoSpeak: autoTtsEnabled
+        const container = document.getElementById("chatContainer");
+        container.innerHTML = "";
+        const welcomeText = `哈囉，${currentClass} 班 ${currentStudentId} 號同學！我係太空人黎家盈，啱啱從天宮空間站連線俾你！你可以點下面「快速提問」或者上傳設計圖，同我一齊研究水火箭呀！`;
+        appendAstronautBubble(welcomeText, false);
+        setLaiState("greet", { durationMs: 3200 });
+        showStageBubble({
+          label: "黎家盈・天宮太空站即時連線",
+          text: welcomeText,
+          mode: "normal",
+          typewriter: true,
+          autoSpeak: autoTtsEnabled
+        });
       });
     }
 
