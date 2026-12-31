@@ -28,35 +28,32 @@
     body {
       font-family: 'Noto Sans TC', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
       background:
-        radial-gradient(ellipse 90% 55% at 50% 108%, rgba(11, 61, 145, 0.45) 0%, rgba(56, 189, 248, 0.16) 40%, transparent 72%),
-        radial-gradient(ellipse 65% 45% at 15% 10%, rgba(252, 61, 33, 0.12) 0%, transparent 60%),
-        linear-gradient(180deg, #040917 0%, #07142b 52%, #0b2147 100%);
-      color: #f8fafc;
+        radial-gradient(circle at 12% 10%, rgba(11, 61, 145, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 92%, rgba(252, 61, 33, 0.07) 0%, transparent 45%),
+        linear-gradient(180deg, #eef3fa 0%, #e2eaf5 100%);
+      color: #0a1428;
       overflow-x: hidden;
     }
 
-    /* 柔和順滑嘅 NASA 軌道大氣微光層（配合 60fps Three.js 3D 太空地球與星海，自然不閃爍） */
+    /* 細緻科學館航太方格底紋（清爽明亮、徹底告別暗黑 AI 感） */
     .nasa-bg-gif-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      background:
-        radial-gradient(ellipse 75% 42% at 50% 100%, rgba(14, 165, 233, 0.22) 0%, rgba(11, 61, 145, 0.14) 45%, transparent 75%),
-        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
-        radial-gradient(circle at 82% 24%, rgba(252, 61, 33, 0.06) 0%, transparent 42%);
+      background-image:
+        linear-gradient(rgba(11, 61, 145, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(11, 61, 145, 0.05) 1px, transparent 1px);
+      background-size: 32px 32px;
     }
 
-    /* 細緻 NASA 任務控制室儀表掃描紋理 */
     body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0.04;
-      background-image: radial-gradient(rgba(186, 230, 253, 0.9) 0.7px, transparent 0.7px);
-      background-size: 24px 24px;
+      display: none;
+    }
+
+    /* 讓 Three.js 3D 畫布在明亮背景上柔和點綴（不搶戲） */
+    #spaceCanvas {
+      opacity: 0.22;
     }
 
     .font-mono-tech {
@@ -67,16 +64,29 @@
       font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif;
     }
 
-    /* NASA 飛行手冊實感主卡（潔淨高對比航太白＋NASA 藍/紅精密儀表邊線） */
-    .storybook-card {
-      background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(241, 245, 249, 0.97) 100%);
+    /* 任天堂／科學館互動展品實體主機外框（潔白＋NASA 藍粗邊＋立體厚陰影） */
+    .storybook-card,
+    .orbital-panel {
+      background: #ffffff;
       color: var(--ink);
-      border: 2px solid #cbd5e1;
-      box-shadow:
-        0 0 0 1px rgba(11, 61, 145, 0.25),
-        0 24px 60px -16px rgba(2, 6, 23, 0.78),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
+      border: 3px solid #0a1428;
+      box-shadow: 0 8px 0 #0a1428, 0 22px 44px -16px rgba(11, 61, 145, 0.28);
+    }
+
+    /* 左側：真實手繪明亮天宮太空艙視訊背景 */
+    .cabin-stage-bg {
+      background-image: url('./animations/tiangong-cabin-bg.jpg');
+      background-size: cover;
+      background-position: center 42%;
+    }
+
+    /* 右側：實體工程方格紙藍圖板 */
+    .blueprint-paper-bg {
+      background-color: #fffef9;
+      background-image:
+        linear-gradient(rgba(11, 61, 145, 0.09) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(11, 61, 145, 0.09) 1px, transparent 1px);
+      background-size: 20px 20px;
     }
 
     /* NASA 任務控制室底線標記 */
@@ -92,75 +102,65 @@
       left: 0;
       right: 0;
       bottom: 2px;
-      height: 6px;
-      background: rgba(252, 61, 33, 0.28);
-      border-radius: 2px;
+      height: 7px;
+      background: rgba(252, 61, 33, 0.24);
+      border-radius: 3px;
       z-index: -1;
     }
 
-    /* NASA 任務控制室視訊控制台 */
-    .orbital-panel {
-      background: linear-gradient(175deg, rgba(7, 20, 43, 0.80) 0%, rgba(4, 11, 26, 0.88) 100%);
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
-      border: 1.5px solid rgba(56, 189, 248, 0.34);
-      box-shadow:
-        0 0 0 1px rgba(11, 61, 145, 0.45),
-        0 28px 68px -16px rgba(2, 6, 23, 0.85),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    }
-
-    /* NASA 航太實體按鍵 */
+    /* 物理開關實體按鍵（任天堂／NASA 展品按壓手感） */
     .btn-comic {
-      border: 2px solid rgba(10, 20, 40, 0.88);
-      box-shadow: 0 4px 0 rgba(10, 20, 40, 0.88), 0 10px 22px -8px rgba(11, 61, 145, 0.45);
-      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.16s ease;
+      border: 2.5px solid #0a1428;
+      box-shadow: 0 4px 0 #0a1428;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.16s ease;
     }
     .btn-comic:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 6px 0 rgba(10, 20, 40, 0.88), 0 14px 28px -8px rgba(252, 61, 33, 0.4);
+      box-shadow: 0 6px 0 #0a1428;
     }
     .btn-comic:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 rgba(10, 20, 40, 0.88);
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0a1428;
     }
 
     /* 彈性觸感按鈕 */
     .btn-tactile {
-      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
     .btn-tactile:hover:not(:disabled) {
-      transform: translateY(-2px);
+      transform: translateY(-1.5px);
     }
     .btn-tactile:active:not(:disabled) {
       transform: translateY(1px) scale(0.97);
     }
 
-    /* 暖白高可讀漫畫對話泡泡（保留小學生閱讀舒適度，配 NASA 深藍墨線） */
+    /* 潔白漫畫口部對話泡泡 */
     .bubble-light {
-      border: 2.5px solid #0b3d91 !important;
-      box-shadow: 0 6px 0 rgba(7, 20, 43, 0.85), 0 18px 34px -12px rgba(2, 6, 23, 0.65) !important;
+      background: #ffffff !important;
+      color: #0a1428 !important;
+      border: 2.5px solid #0a1428 !important;
+      box-shadow: 0 5px 0 #0a1428 !important;
     }
 
-    /* 底部操作指令列 */
+    /* 底部明亮實體操作指令台 */
     .capsule-dock {
-      background: rgba(6, 16, 36, 0.92);
-      border: 1.5px solid rgba(56, 189, 248, 0.32);
-      box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      background: #ffffff;
+      border: 2.5px solid #0a1428;
+      box-shadow: 0 4px 0 #0a1428;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .capsule-dock:focus-within {
-      border-color: #38bdf8;
-      box-shadow: 0 10px 30px -10px rgba(56, 189, 248, 0.35), 0 0 0 3px rgba(56, 189, 248, 0.18);
+      border-color: #0b3d91;
+      box-shadow: 0 4px 0 #0b3d91, 0 0 0 3px rgba(11, 61, 145, 0.15);
     }
 
-    /* NASA 機組班別／學號一鍵點選鍵 */
+    /* NASA 機組班別／學號一鍵點選物理按鍵 */
     .class-chip {
-      border: 2px solid #0b3d91;
+      border: 2px solid #0a1428;
       background: #ffffff;
-      color: #0b3d91;
-      box-shadow: 0 2px 0 #0b3d91;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+      color: #0a1428;
+      box-shadow: 0 3px 0 #0a1428;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.14s ease, color 0.14s ease;
     }
     .class-chip:hover {
       background: #e0f2fe;
@@ -169,9 +169,8 @@
     .class-chip.active {
       background: #0b3d91;
       color: #ffffff;
-      border-color: #072963;
-      transform: translateY(1px);
-      box-shadow: 0 1px 0 #072963;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0a1428;
     }
 
     /* 黎家盈半身像柔和漂浮動畫 */
@@ -803,278 +802,324 @@
       </div>
     </section>
 
-    <!-- ================= 畫面 2：學生太空視訊對話介面（NASA 任務控制室通訊控制台） ================= -->
-    <section id="studentChatView" class="hidden flex-1 flex flex-col max-w-5xl w-full mx-auto p-2 sm:p-4 h-screen max-h-[100dvh]">
+    <!-- ================= 畫面 2：學生左右分屏・太空工程工作台（明亮 NASA 科學館實體風格） ================= -->
+    <section id="studentChatView" class="hidden flex-1 flex flex-col max-w-7xl w-full mx-auto p-2 sm:p-3.5 h-screen max-h-[100dvh]">
       <div class="flex-1 flex flex-col orbital-panel rounded-[1.5rem] overflow-hidden relative">
 
-        <!-- 頂部 NASA 任務控制室通訊標頭（深空藍＋警戒紅底線，名字永不截斷） -->
-        <header class="bg-[#0b3d91] border-b-[3px] border-[#fc3d21] px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <!-- 頂部極簡 NASA 控制室標頭（零雜亂按鈕，語音與字體設定收納於彈出面板） -->
+        <header class="bg-[#0b3d91] border-b-[3px] border-[#0a1428] px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0 relative z-40">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="relative shrink-0">
-              <div class="w-10 h-10 rounded-full bg-white border-2 border-sky-200 overflow-hidden shadow">
+              <div class="w-10 h-10 rounded-full bg-white border-2 border-[#0a1428] overflow-hidden shadow">
                 <img src="./lai-avatar.png" alt="黎家盈" class="w-full h-full object-cover object-top" />
               </div>
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0b3d91] absolute bottom-0 right-0 pulse-dot"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#0a1428] absolute -bottom-0.5 -right-0.5 pulse-dot"></span>
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
-                <h2 class="text-sm sm:text-base font-black text-white leading-tight whitespace-nowrap">👩‍🚀 黎家盈</h2>
-                <span class="font-mono-tech text-[10px] font-bold tracking-wider bg-[#fc3d21] text-white px-2 py-0.5 rounded uppercase">MISSION CONTROL</span>
-                <span id="studentBadge" class="hidden sm:inline-block bg-slate-950/45 border border-sky-300/45 text-sky-100 text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap"></span>
+                <h2 class="text-sm sm:text-base font-black text-white leading-tight whitespace-nowrap">👩‍🚀 黎家盈・太空工程工作台</h2>
+                <span id="studentBadge" class="bg-[#fde047] border-2 border-[#0a1428] text-[#0a1428] text-[11px] font-black px-2.5 py-0.5 rounded-full whitespace-nowrap"></span>
               </div>
-              <p id="studentSubTitle" class="text-[11px] text-sky-100/90 truncate mt-0.5">香港預備太空人｜水火箭工程顧問</p>
+              <p id="studentSubTitle" class="hidden sm:block text-[11px] text-sky-100/90 truncate mt-0.5">天宮空間站即時視訊連線中</p>
             </div>
           </div>
 
-          <div class="flex items-center justify-end flex-wrap gap-1.5 shrink-0">
-            <button id="largeTextBtn" type="button" onclick="toggleLargeTextMode()" title="切換大字體閱讀模式（照顧閱讀需要）"
-              class="btn-tactile text-[11px] sm:text-xs bg-slate-950/40 hover:bg-slate-950/65 text-white px-2.5 py-1.5 rounded-lg border border-sky-300/35 font-bold">
-              A+ 大字
-            </button>
-            <button id="ttsSpeedBtn" type="button" onclick="toggleTtsSpeed()" title="切換標準語速或慢速清晰朗讀"
-              class="btn-tactile text-[11px] sm:text-xs bg-slate-950/40 hover:bg-slate-950/65 text-white px-2.5 py-1.5 rounded-lg border border-sky-300/35 font-medium">
-              🐢 標準速
-            </button>
-            <button id="historyToggleBtn" type="button" onclick="toggleHistoryDrawer()" title="展開或收合完整對話紀錄"
-              class="btn-tactile text-[11px] sm:text-xs bg-slate-950/40 hover:bg-slate-950/65 text-sky-100 px-2.5 py-1.5 rounded-lg border border-sky-300/45 font-medium flex items-center gap-1.5">
+          <!-- 極簡 3 粒物理開關掣：紀錄 + 設定面板 + 離開 -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="historyToggleBtn" type="button" onclick="toggleHistoryDrawer()" title="展開完整對話紀錄"
+              class="btn-comic text-xs bg-white hover:bg-sky-50 text-[#0a1428] px-3 py-1.5 rounded-xl font-black flex items-center gap-1.5">
               <span>📜 紀錄</span>
-              <span id="historyCountBadge" class="bg-[#fc3d21] text-white text-[10px] font-black px-1.5 rounded-full">0</span>
+              <span id="historyCountBadge" class="bg-[#0b3d91] text-white text-[10px] font-black px-1.5 rounded-full">0</span>
             </button>
-            <button id="ttsVoiceModeBtn" type="button" onclick="toggleTtsVoiceMode()" title="切換 Azure 香港廣東話女聲或裝置粵語"
-              class="btn-tactile text-[11px] sm:text-xs bg-sky-400/20 hover:bg-sky-400/35 text-white px-2.5 py-1.5 rounded-lg border border-sky-300/50 font-bold">
-              ✨ Azure 粵語
-            </button>
-            <button id="autoTtsBtn" type="button" onclick="toggleAutoTts()" title="切換收到回覆時自動以廣東話朗讀"
-              class="btn-tactile text-[11px] sm:text-xs bg-slate-950/40 hover:bg-slate-950/65 text-white px-2.5 py-1.5 rounded-lg border border-sky-300/35 font-medium">
-              🔇 自動朗讀：關
-            </button>
-            <button onclick="logoutStudent()" class="btn-tactile text-[11px] sm:text-xs bg-[#fc3d21]/90 hover:bg-[#fc3d21] text-white px-3 py-1.5 rounded-lg border border-white/30 font-bold">
+
+            <div class="relative">
+              <button id="settingsMenuBtn" type="button" onclick="toggleSettingsPopover()" title="語音與大字體設定"
+                class="btn-comic text-xs bg-[#fde047] hover:bg-amber-300 text-[#0a1428] px-3 py-1.5 rounded-xl font-black flex items-center gap-1">
+                <span>⚙️ 設定</span>
+              </button>
+              <!-- 收納式設定面板（A+ 大字 / 慢速 / Azure 粵語 / 自動朗讀） -->
+              <div id="settingsPopover" class="hidden absolute right-0 mt-2 w-60 bg-white text-[#0a1428] border-[3px] border-[#0a1428] rounded-2xl p-3 shadow-[0_8px_0_#0a1428] z-50 space-y-2">
+                <div class="flex items-center justify-between border-b-2 border-dashed border-slate-200 pb-2">
+                  <span class="text-xs font-black text-[#0b3d91]">🎛️ 閱讀與語音設定</span>
+                  <span id="hudOrbitClock" class="font-mono-tech text-[10px] text-slate-500 font-bold">HK --:--</span>
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                  <button id="largeTextBtn" type="button" onclick="toggleLargeTextMode()"
+                    class="w-full text-left text-xs bg-slate-100 hover:bg-amber-100 text-[#0a1428] px-3 py-2 rounded-xl border-2 border-[#0a1428] font-bold">
+                    A+ 大字
+                  </button>
+                  <button id="ttsSpeedBtn" type="button" onclick="toggleTtsSpeed()"
+                    class="w-full text-left text-xs bg-slate-100 hover:bg-sky-100 text-[#0a1428] px-3 py-2 rounded-xl border-2 border-[#0a1428] font-bold">
+                    🐢 標準速
+                  </button>
+                  <button id="ttsVoiceModeBtn" type="button" onclick="toggleTtsVoiceMode()"
+                    class="w-full text-left text-xs bg-sky-100 hover:bg-sky-200 text-[#0b3d91] px-3 py-2 rounded-xl border-2 border-[#0a1428] font-bold">
+                    ✨ Azure 粵語
+                  </button>
+                  <button id="autoTtsBtn" type="button" onclick="toggleAutoTts()"
+                    class="w-full text-left text-xs bg-slate-100 hover:bg-emerald-100 text-[#0a1428] px-3 py-2 rounded-xl border-2 border-[#0a1428] font-bold">
+                    🔇 自動朗讀：關
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="logoutStudent()" class="btn-comic text-xs bg-[#fc3d21] hover:bg-[#d92d14] text-white px-3 py-1.5 rounded-xl font-black">
               離開
             </button>
           </div>
         </header>
 
-        <!-- 中央主區域：NASA 軌道視訊對話舞台 + 可收合對話紀錄抽屜 -->
-        <div class="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+        <!-- 中央主區域：左右分屏工作台（左：天宮太空艙視訊視窗｜右：實體方格紙藍圖批改板） -->
+        <div class="relative flex-1 min-h-0 flex flex-col overflow-hidden bg-[#f1f5f9]">
 
-          <!-- NASA 軌道遙測狀態微條 -->
-          <div class="px-4 py-1.5 bg-slate-950/55 border-b border-sky-400/20 flex items-center justify-between text-[10px] sm:text-[11px] font-mono-tech text-sky-200/90 shrink-0">
-            <span class="flex items-center gap-1.5 font-bold">
-              <span class="w-2 h-2 rounded-full bg-[#fc3d21] pulse-dot"></span>
-              CAM 01 · TIANGONG ORBITAL FEED
-            </span>
-            <span id="hudOrbitClock" class="text-sky-100 font-bold">ALT 400KM · HK --:--</span>
-          </div>
+          <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
 
-          <!-- 視訊舞台（透出真實水火箭高空飛行背景＋Three.js 3D 太空地球與水火箭） -->
-          <div id="laiVideoStage" class="flex-1 min-h-0 overflow-y-auto space-scroll flex flex-col justify-between items-center p-3 sm:p-5 gap-2.5 bg-[radial-gradient(circle_at_50%_62%,rgba(11,61,145,0.22),transparent_68%)]">
+            <!-- ========== 左半邊（6欄）：天宮太空艙真實內景視訊視窗 ========== -->
+            <div id="laiVideoStage" class="lg:col-span-6 cabin-stage-bg relative min-h-[300px] lg:min-h-0 flex flex-col justify-between items-center p-3 sm:p-4 overflow-y-auto space-scroll border-b-[3px] lg:border-b-0 lg:border-r-[3px] border-[#0a1428]">
+              <!-- 輕微柔光保護文字閱讀 -->
+              <div class="absolute inset-0 bg-gradient-to-b from-slate-950/20 via-transparent to-slate-950/15 pointer-events-none"></div>
 
-            <!-- 1) NASA 飛行通訊高可讀對話泡泡 -->
-            <div id="laiSpeechBubble" class="bubble-light relative z-10 w-full max-w-xl mx-auto bg-white text-[#0a1428] rounded-2xl px-4 sm:px-5 py-3.5 transition-colors duration-200 mouth-bubble-pop">
-              <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap border-b border-slate-200 pb-1.5">
-                <span id="laiBubbleLabel" class="text-[11px] font-black text-[#0b3d91] tracking-wide flex items-center gap-1.5">
-                  <span class="w-2 h-2 rounded-full bg-[#fc3d21]"></span>
-                  黎家盈・太空站即時通訊
+              <!-- 1) 頂部潔白漫畫口部對話泡泡 -->
+              <div id="laiSpeechBubble" class="bubble-light relative z-10 w-full max-w-lg mx-auto rounded-2xl px-4 py-3 transition-colors duration-200 mouth-bubble-pop">
+                <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap border-b border-slate-200 pb-1.5">
+                  <span id="laiBubbleLabel" class="text-[11px] font-black text-[#0b3d91] tracking-wide flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#fc3d21] pulse-dot"></span>
+                    天宮太空艙・即時視訊
+                  </span>
+                  <button id="laiBubbleTtsBtn" type="button" class="btn-tactile text-[11px] bg-sky-100 hover:bg-sky-200 text-[#0b3d91] border-2 border-[#0a1428] px-3 py-0.5 rounded-full font-black flex items-center gap-1">
+                    🔊 聽黎家盈講
+                  </button>
+                </div>
+                <div class="max-h-32 sm:max-h-36 overflow-y-auto space-scroll pr-1 flex items-start gap-2">
+                  <div id="laiBubbleWave" class="hidden flex items-end gap-0.5 h-4 shrink-0 mt-1" aria-hidden="true">
+                    <span class="w-1 h-full bg-[#0b3d91] rounded-full signal-bar"></span>
+                    <span class="w-1 h-full bg-[#fc3d21] rounded-full signal-bar"></span>
+                    <span class="w-1 h-full bg-sky-500 rounded-full signal-bar"></span>
+                    <span class="w-1 h-full bg-[#fc3d21] rounded-full signal-bar"></span>
+                  </div>
+                  <p id="laiSpeechText" class="text-sm sm:text-[15px] font-bold text-[#0a1428] leading-relaxed whitespace-pre-wrap flex-1"></p>
+                </div>
+                <!-- 乾淨指向黎家盈口部的小尖角（用純 CSS clip-path，絕無方塊瑕疵） -->
+                <div id="laiSpeechTail" class="absolute -bottom-[11px] left-1/2 -translate-x-1/2 w-5 h-3 bg-[#0a1428]" style="clip-path: polygon(0 0, 100% 0, 50% 100%);">
+                  <div class="w-full h-full bg-white scale-[0.76] origin-top" style="clip-path: polygon(0 0, 100% 0, 50% 100%);"></div>
+                </div>
+              </div>
+
+              <!-- 2) 黎家盈自然站於天宮艙內舷窗前（底部貼齊視窗，徹底告別懸空感） -->
+              <div id="laiCharacterRig" data-state="idle" data-scanning="false" onclick="triggerLaiInteract()" title="點一下黎家盈互動"
+                class="relative z-10 flex flex-col items-center justify-end mt-auto pt-2 cursor-pointer select-none group">
+                <div class="relative flex items-end justify-center">
+                  <!-- 說話音波光環 -->
+                  <div class="lai-voice-ring absolute bottom-6 w-44 h-44 sm:w-52 sm:h-52 rounded-full border-2 border-[#0b3d91]/60"></div>
+                  <div class="lai-voice-ring ring-2 absolute bottom-6 w-44 h-44 sm:w-52 sm:h-52 rounded-full border-2 border-[#fc3d21]/60"></div>
+                  <div class="relative overflow-hidden px-3">
+                    <img id="laiCharacterImg" src="./animations/lai-idle.gif" onerror="this.onerror=null;this.src='./lai-avatar.png';" alt="香港預備太空人 黎家盈"
+                      class="lai-character-img h-44 sm:h-56 md:h-64 w-auto object-contain drop-shadow-[0_10px_18px_rgba(10,20,40,0.45)]" />
+                    <div class="lai-scan-beam absolute left-2 right-2 h-1 bg-gradient-to-r from-transparent via-sky-400 to-transparent shadow-[0_0_14px_#38bdf8] rounded-full pointer-events-none"></div>
+                  </div>
+                </div>
+                <span id="laiStateTag" class="-mt-1 mb-0.5 text-[11px] font-black px-3.5 py-1 rounded-full bg-white border-2 border-[#0a1428] text-[#0b3d91] shadow-[0_3px_0_#0a1428] transition">
+                  ✨ 天宮連線待命中（點我互動）
                 </span>
-                <button id="laiBubbleTtsBtn" type="button" class="btn-tactile text-[11px] bg-sky-50 hover:bg-sky-100 text-[#0b3d91] border border-sky-300 px-3 py-1 rounded-full font-bold flex items-center gap-1">
-                  🔊 聽黎家盈講
+              </div>
+            </div>
+
+            <!-- ========== 右半邊（6欄）：實體工程方格紙藍圖批改工作板 ========== -->
+            <div class="lg:col-span-6 blueprint-paper-bg flex flex-col min-h-0 overflow-y-auto space-scroll p-3 sm:p-4 gap-3">
+
+              <!-- 藍圖板標頭 -->
+              <div class="flex items-center justify-between gap-2 pb-2 border-b-2 border-dashed border-slate-300 shrink-0">
+                <div class="flex items-center gap-2">
+                  <span class="bg-[#0b3d91] text-white font-mono-tech text-[10px] font-black px-2 py-0.5 rounded">WORKBENCH</span>
+                  <h3 class="text-sm sm:text-base font-black text-[#0a1428]">📋 水火箭設計圖批改板</h3>
+                </div>
+                <button id="workbenchZoomBtn" type="button" onclick="openLatestAnnotatedDrawing()"
+                  class="hidden btn-comic text-[11px] bg-white hover:bg-sky-50 text-[#0b3d91] px-2.5 py-1 rounded-lg font-black">
+                  🔍 全螢幕放大
                 </button>
               </div>
-              <div class="max-h-36 sm:max-h-44 overflow-y-auto space-scroll pr-1 flex items-start gap-2.5">
-                <div id="laiBubbleWave" class="hidden flex items-end gap-0.5 h-4 shrink-0 mt-1" aria-hidden="true">
-                  <span class="w-1 h-full bg-[#0b3d91] rounded-full signal-bar"></span>
-                  <span class="w-1 h-full bg-[#fc3d21] rounded-full signal-bar"></span>
-                  <span class="w-1 h-full bg-sky-500 rounded-full signal-bar"></span>
-                  <span class="w-1 h-full bg-[#fc3d21] rounded-full signal-bar"></span>
-                </div>
-                <p id="laiSpeechText" class="text-sm sm:text-base font-medium leading-relaxed whitespace-pre-wrap flex-1"></p>
-              </div>
-              <!-- 乾淨指向黎家盈口部的小尖角 -->
-              <div id="laiSpeechTail" class="absolute -bottom-[9px] left-1/2 -translate-x-1/2 w-4 h-4 rotate-45 bg-white border-r-[2.5px] border-b-[2.5px] border-[#0b3d91]"></div>
-            </div>
 
-            <!-- 2) 中央放大黎家盈角色舞台（NASA 軌道瞄準光環 + 13 款自然動圖） -->
-            <div id="laiCharacterRig" data-state="idle" data-scanning="false" onclick="triggerLaiInteract()" title="點一下黎家盈互動"
-              class="relative z-10 flex flex-col items-center justify-center my-auto cursor-pointer select-none group">
-              <div class="relative flex items-center justify-center">
-                <!-- NASA 軌道虛線瞄準環 -->
-                <div class="orbit-ring-spin absolute w-48 h-48 sm:w-60 sm:h-60 rounded-full border border-dashed border-sky-300/40 pointer-events-none"></div>
-                <!-- 說話音波光環 -->
-                <div class="lai-voice-ring absolute w-40 h-40 sm:w-52 sm:h-52 rounded-full border-2 border-sky-300/80"></div>
-                <div class="lai-voice-ring ring-2 absolute w-40 h-40 sm:w-52 sm:h-52 rounded-full border border-[#fc3d21]/70"></div>
-                <!-- NASA 軌道藍背光 -->
-                <div class="absolute w-48 h-48 sm:w-60 sm:h-60 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.24)_0%,rgba(11,61,145,0.16)_52%,transparent_74%)] blur-xl pointer-events-none"></div>
-                <!-- 角色半身像 -->
-                <div class="relative overflow-hidden px-4 pt-1">
-                  <img id="laiCharacterImg" src="./animations/lai-idle.gif" onerror="this.onerror=null;this.src='./lai-avatar.png';" alt="香港預備太空人 黎家盈"
-                    class="lai-character-img h-44 sm:h-56 md:h-64 w-auto object-contain drop-shadow-[0_16px_28px_rgba(0,0,0,0.72)]" />
-                  <!-- 檢視設計圖掃描光束 -->
-                  <div class="lai-scan-beam absolute left-2 right-2 h-1 bg-gradient-to-r from-transparent via-sky-300 to-transparent shadow-[0_0_16px_#38bdf8] rounded-full pointer-events-none"></div>
+              <!-- 狀態 A：未上傳設計圖時 — 顯示 4 項標準核對卡＋直接上傳按鈕 -->
+              <div id="workbenchEmptyState" class="flex-1 flex flex-col justify-center items-center text-center p-3 sm:p-4 space-y-4">
+                <div class="w-16 h-16 rounded-2xl bg-sky-100 border-[2.5px] border-[#0a1428] shadow-[0_4px_0_#0a1428] flex items-center justify-center text-3xl">
+                  📐
+                </div>
+                <div class="space-y-1 max-w-sm">
+                  <h4 class="text-base font-black text-[#0a1428]">影相上傳你嘅水火箭設計圖！</h4>
+                  <p class="text-xs text-slate-600 font-bold leading-relaxed">
+                    上傳後，設計圖會直接釘喺呢塊方格紙藍圖板上，黎家盈會即時幫你釘上 <span class="text-emerald-700 font-black">✅ 已做到</span> 同 <span class="text-rose-600 font-black">❓ 需補充</span> 標記！
+                  </p>
+                </div>
+
+                <!-- 4 項標準實體檢核表 -->
+                <div class="w-full max-w-md grid grid-cols-2 gap-2 text-left">
+                  <div class="bg-white border-2 border-[#0a1428] rounded-xl p-2.5 shadow-[0_3px_0_#0a1428]">
+                    <div class="text-[11px] font-black text-[#0b3d91]">① 形狀與結構</div>
+                    <div class="text-[11px] text-slate-600 font-medium mt-0.5">主要部分同點連接</div>
+                  </div>
+                  <div class="bg-white border-2 border-[#0a1428] rounded-xl p-2.5 shadow-[0_3px_0_#0a1428]">
+                    <div class="text-[11px] font-black text-[#0b3d91]">② 物料與名稱</div>
+                    <div class="text-[11px] text-slate-600 font-medium mt-0.5">寫清楚用咩物料</div>
+                  </div>
+                  <div class="bg-white border-2 border-[#0a1428] rounded-xl p-2.5 shadow-[0_3px_0_#0a1428]">
+                    <div class="text-[11px] font-black text-[#0b3d91]">③ 長度單位</div>
+                    <div class="text-[11px] text-slate-600 font-medium mt-0.5">標明 cm 或 mm</div>
+                  </div>
+                  <div class="bg-white border-2 border-[#0a1428] rounded-xl p-2.5 shadow-[0_3px_0_#0a1428]">
+                    <div class="text-[11px] font-black text-[#0b3d91]">④ 運作／受力箭咀</div>
+                    <div class="text-[11px] text-slate-600 font-medium mt-0.5">畫出噴水同推進方向</div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                  <button type="button" onclick="document.getElementById('chatCameraInput').click()"
+                    class="btn-comic bg-[#0b3d91] hover:bg-[#072963] text-white text-xs sm:text-sm font-black px-4 py-2.5 rounded-xl">
+                    📸 影相上傳設計圖
+                  </button>
+                  <button type="button" onclick="document.getElementById('chatGalleryInput').click()"
+                    class="btn-comic bg-white hover:bg-sky-50 text-[#0a1428] text-xs sm:text-sm font-black px-4 py-2.5 rounded-xl">
+                    🖼️ 從相簿揀圖
+                  </button>
                 </div>
               </div>
-              <span id="laiStateTag" class="mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-[#0b3d91]/90 border border-sky-300/50 text-white shadow-lg backdrop-blur-md transition">
-                ✨ 天宮連線待命中（點我互動）
-              </span>
-            </div>
 
-            <!-- 2B) 黎家盈設計圖直接圖上批改回饋卡（收到設計圖標註後顯示） -->
-            <div id="annotatedDrawingBanner" onclick="openLatestAnnotatedDrawing()" class="btn-tactile hidden relative z-10 w-full max-w-xl mx-auto bg-[#0b3d91]/90 hover:bg-[#0b3d91] border border-sky-300/60 rounded-2xl p-2.5 flex items-center justify-between gap-3 shadow-xl cursor-pointer">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="relative shrink-0 w-20 h-14 rounded-xl overflow-hidden border border-sky-200 bg-white shadow-sm">
-                  <img id="annotatedMiniImg" src="" alt="已批改設計圖" class="w-full h-full object-contain" />
+              <!-- 狀態 B：已上傳設計圖 — 直接喺方格紙藍圖板上顯示圖片＋互動 ✅/❓ 圖釘 -->
+              <div id="annotatedDrawingBanner" class="hidden flex-1 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2 bg-white border-2 border-[#0a1428] rounded-xl px-3 py-2 shadow-[0_3px_0_#0a1428]">
+                  <span class="text-xs font-black text-[#0a1428]">🖼️ 黎家盈批改標記（撳圖釘睇詳情）</span>
+                  <span id="annotatedScoreBadge" class="text-[11px] bg-[#0b3d91] text-white px-2.5 py-0.5 rounded-full font-black"></span>
+                </div>
+                <div onclick="openLatestAnnotatedDrawing()" class="relative flex-1 min-h-[190px] bg-white border-[2.5px] border-[#0a1428] rounded-2xl overflow-hidden flex items-center justify-center cursor-pointer shadow-inner">
+                  <img id="annotatedMiniImg" src="" alt="已批改設計圖" class="max-h-64 w-auto object-contain" />
                   <div id="annotatedMiniPins" class="absolute inset-0 pointer-events-none"></div>
                 </div>
-                <div class="min-w-0">
-                  <p class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 flex-wrap">
-                    <span>🖼️ 黎家盈已在你的設計圖加上標記！</span>
-                    <span id="annotatedScoreBadge" class="text-[11px] bg-[#fc3d21] text-white px-2 py-0.5 rounded-full font-black"></span>
-                  </p>
-                  <p class="text-[11px] text-sky-100/90 mt-0.5 truncate">點擊放大檢視圖上 ✅ 已做到 與 ❓ 需補充 位置（支援廣東話朗讀）</p>
-                </div>
               </div>
-              <span class="shrink-0 text-xs font-black bg-white text-[#0b3d91] px-3.5 py-1.5 rounded-xl shadow">
-                🔍 查看標記
-              </span>
-            </div>
 
-            <!-- 2C) 超基本水火箭參考圖樣卡（當學生圖畫得太潦草或缺少大部分標準時自動出現） -->
-            <div id="basicRocketRefBanner" onclick="openBasicRocketRefModal()" class="btn-comic hidden relative z-10 w-full max-w-xl mx-auto bg-white hover:bg-sky-50 text-[#0a1428] rounded-2xl p-3 flex items-center justify-between gap-3 cursor-pointer">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="shrink-0 w-12 h-12 rounded-xl bg-sky-100 border-2 border-[#0b3d91] flex items-center justify-center text-2xl">
-                  ✏️
-                </div>
+              <!-- 超基本水火箭參考圖樣卡（畫得太潦草時自動出現） -->
+              <div id="basicRocketRefBanner" onclick="openBasicRocketRefModal()" class="btn-comic hidden bg-[#fef9c3] hover:bg-amber-200 text-[#0a1428] rounded-2xl p-3 flex items-center justify-between gap-2.5 cursor-pointer shrink-0">
                 <div class="min-w-0">
-                  <p class="text-xs sm:text-sm font-black text-[#0a1428]">
-                    💡 黎家盈幫你畫咗張「超基本水火箭參考圖樣」！
-                  </p>
-                  <p class="text-[11px] text-slate-600 font-bold mt-0.5 truncate">
-                    唔使怕難！撳入嚟睇住基本輪廓同 4 項標記位置，自己補返資料就得啦！
-                  </p>
+                  <p class="text-xs sm:text-sm font-black text-[#0a1428]">✏️ 唔知點落筆？睇「超基本水火箭參考圖樣」！</p>
+                  <p class="text-[11px] text-slate-700 font-bold mt-0.5 truncate">照住簡單輪廓畫，再自己補返物料同 cm 數值</p>
                 </div>
+                <span class="shrink-0 text-xs font-black bg-[#fc3d21] text-white border-2 border-[#0a1428] px-3 py-1.5 rounded-xl">
+                  睇參考圖
+                </span>
               </div>
-              <span class="shrink-0 text-xs font-black bg-[#fc3d21] text-white px-3 py-1.5 rounded-xl">
-                睇參考圖 ➔
-              </span>
-            </div>
 
-            <!-- 3) 學生最新發言精簡條 -->
-            <div id="latestStudentBar" class="hidden relative z-10 w-full max-w-xl mx-auto bg-slate-950/70 border border-sky-400/30 backdrop-blur-md rounded-xl px-3.5 py-2 flex items-center justify-between gap-2.5 shadow-lg">
-              <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                <div id="latestStudentThumbWrap" class="hidden relative shrink-0 cursor-pointer" onclick="openLatestStudentDrawing()">
-                  <img id="latestStudentThumb" src="" alt="設計圖縮圖" class="w-11 h-9 object-cover rounded-lg border border-sky-300/60 bg-white" />
-                  <span class="absolute -bottom-1 -right-1 bg-slate-950/90 text-[9px] text-white px-1 rounded">🔍</span>
+              <!-- 學生最新發言精簡條 -->
+              <div id="latestStudentBar" class="hidden bg-white border-2 border-[#0a1428] rounded-xl px-3 py-2 flex items-center justify-between gap-2 shadow-[0_3px_0_#0a1428] shrink-0">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                  <div id="latestStudentThumbWrap" class="hidden relative shrink-0 cursor-pointer" onclick="openLatestStudentDrawing()">
+                    <img id="latestStudentThumb" src="" alt="設計圖縮圖" class="w-10 h-8 object-cover rounded-lg border-2 border-[#0a1428] bg-white" />
+                  </div>
+                  <p id="latestStudentText" class="text-xs font-bold text-[#0a1428] truncate"></p>
                 </div>
-                <p id="latestStudentText" class="text-xs text-slate-100 truncate"></p>
+                <button type="button" onclick="toggleHistoryDrawer(true)" class="shrink-0 text-[11px] font-black text-[#0b3d91] hover:underline">
+                  全部紀錄 ➔
+                </button>
               </div>
-              <button type="button" onclick="toggleHistoryDrawer(true)" class="btn-tactile shrink-0 text-[11px] font-bold text-white bg-[#0b3d91] hover:bg-sky-700 border border-sky-300/40 px-2.5 py-1 rounded-lg">
-                查看全部紀錄
-              </button>
+
             </div>
 
           </div>
 
           <!-- 可收合完整對話紀錄抽屜（預設隱藏） -->
-          <div id="historyDrawer" class="hidden absolute inset-0 z-30 bg-slate-950/94 backdrop-blur-xl flex flex-col">
-            <div class="flex items-center justify-between px-4 py-3 border-b-2 border-[#fc3d21] bg-[#0b3d91] shrink-0">
+          <div id="historyDrawer" class="hidden absolute inset-0 z-30 bg-[#f8fafc] flex flex-col">
+            <div class="flex items-center justify-between px-4 py-3 border-b-[3px] border-[#0a1428] bg-[#0b3d91] shrink-0">
               <h3 class="text-xs sm:text-sm font-black text-white">📜 MISSION LOG · 與黎家盈完整對話紀錄</h3>
-              <button type="button" onclick="toggleHistoryDrawer(false)" class="btn-tactile text-xs bg-[#fc3d21] hover:bg-[#d92d14] text-white px-3.5 py-1.5 rounded-lg font-black">
-                ✕ 返回視訊對話
+              <button type="button" onclick="toggleHistoryDrawer(false)" class="btn-comic text-xs bg-[#fc3d21] hover:bg-[#d92d14] text-white px-3.5 py-1.5 rounded-xl font-black">
+                ✕ 返回工作台
               </button>
             </div>
-            <div id="chatContainer" class="flex-1 p-3 sm:p-5 space-y-4 overflow-y-auto space-scroll">
+            <div id="chatContainer" class="flex-1 p-3 sm:p-5 space-y-4 overflow-y-auto space-scroll bg-[#eef3fa]">
               <!-- 完整對話氣泡由 JS 動態注入 -->
             </div>
           </div>
 
         </div>
 
-        <!-- 底部 NASA 任務控制指令台（快速提問＋輸入列） -->
-        <div class="bg-[#061229]/92 border-t-2 border-[#0b3d91] p-2.5 sm:p-3.5 space-y-2.5 shrink-0">
+        <!-- 底部明亮物理開關指令台（快速提問＋輸入列） -->
+        <div class="bg-[#e2eaf5] border-t-[3px] border-[#0a1428] p-2.5 sm:p-3 space-y-2 shrink-0">
 
           <!-- 待傳送設計圖預覽 + 上傳前 4 項自檢提示 -->
-          <div id="photoPreviewBar" class="hidden bg-slate-900/95 border border-sky-400/45 rounded-2xl p-2.5 sm:p-3">
+          <div id="photoPreviewBar" class="hidden bg-white border-2 border-[#0a1428] rounded-2xl p-2.5 shadow-[0_3px_0_#0a1428]">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div class="flex items-start gap-3">
-                <div class="relative shrink-0 cursor-pointer group" onclick="openLightbox('待發送的水火箭設計圖預覽', document.getElementById('photoPreviewImg').src)">
-                  <img id="photoPreviewImg" src="" alt="設計圖預覽" class="h-16 w-20 object-cover rounded-xl border border-sky-400/60 bg-white group-hover:opacity-90 transition" />
-                  <span class="absolute bottom-1 right-1 bg-slate-950/80 text-[10px] text-white px-1.5 py-0.5 rounded">🔍</span>
+                <div class="relative shrink-0 cursor-pointer" onclick="openLightbox('待發送的水火箭設計圖預覽', document.getElementById('photoPreviewImg').src)">
+                  <img id="photoPreviewImg" src="" alt="設計圖預覽" class="h-14 w-18 object-cover rounded-xl border-2 border-[#0a1428] bg-white" />
                 </div>
-                <div class="text-xs space-y-1">
-                  <p class="font-bold text-sky-200">📸 已附上設計圖（發送前請先自我檢查 4 項標準）：</p>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5 text-[11px] text-slate-300">
-                    <span>① 形狀、結構與連接方法</span>
-                    <span>② 物料名稱與擺放位置</span>
-                    <span>③ 尺寸與長度單位 (cm/mm)</span>
-                    <span>④ 運作或受力方向箭咀</span>
+                <div class="text-xs space-y-0.5 text-[#0a1428]">
+                  <p class="font-black text-[#0b3d91]">📸 已附上設計圖（發送前快速自檢 4 項標準）：</p>
+                  <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-bold text-slate-600">
+                    <span>① 形狀結構</span>
+                    <span>② 物料名稱</span>
+                    <span>③ 長度單位 (cm/mm)</span>
+                    <span>④ 受力箭咀</span>
                   </div>
                 </div>
               </div>
-              <button type="button" onclick="clearPendingPhoto()" class="btn-tactile self-end sm:self-center shrink-0 text-xs bg-white/10 hover:bg-[#fc3d21] text-slate-200 hover:text-white px-3 py-1.5 rounded-lg border border-white/15">
+              <button type="button" onclick="clearPendingPhoto()" class="btn-comic self-end sm:self-center shrink-0 text-xs bg-rose-100 hover:bg-rose-200 text-rose-800 px-3 py-1 rounded-xl font-black">
                 ✕ 移除相片
               </button>
             </div>
           </div>
 
-          <!-- 快速提問捷徑按鈕列 -->
+          <!-- 快速提問物理捷徑列 -->
           <div class="flex items-center gap-2 overflow-x-auto space-scroll pb-0.5">
-            <span class="font-mono-tech text-[10px] font-bold text-sky-300 shrink-0 tracking-wider">QUICK CMD:</span>
+            <span class="font-mono-tech text-[10px] font-black text-[#0b3d91] shrink-0">快捷掣：</span>
             <button type="button" data-quick-btn="true" onclick="openTestWizardModal()"
-              class="btn-tactile shrink-0 text-xs bg-[#0b3d91] hover:bg-sky-800 text-white border border-sky-300/60 px-3.5 py-1.5 rounded-lg font-bold shadow">
-              🧪 試飛改良問診表（填數字即問）
+              class="btn-comic shrink-0 text-xs bg-[#fde047] hover:bg-amber-300 text-[#0a1428] px-3 py-1 rounded-xl font-black">
+              🧪 試飛改良問診表
             </button>
             <button type="button" data-quick-btn="true" onclick="sendQuickQuestion('設計圖要包含邊 4 項標準？')"
-              class="btn-tactile shrink-0 text-xs bg-slate-900/90 hover:bg-[#0b3d91]/70 text-sky-100 border border-sky-400/35 px-3.5 py-1.5 rounded-lg font-medium">
-              📐 設計圖要包含邊 4 項標準？
+              class="btn-comic shrink-0 text-xs bg-white hover:bg-sky-50 text-[#0a1428] px-3 py-1 rounded-xl font-bold">
+              📐 設計圖 4 項標準？
             </button>
             <button type="button" data-quick-btn="true" onclick="sendQuickQuestion('黎家盈你喺太空站同天韻相機做咩任務？')"
-              class="btn-tactile shrink-0 text-xs bg-slate-900/90 hover:bg-[#0b3d91]/70 text-sky-100 border border-sky-400/35 px-3.5 py-1.5 rounded-lg font-medium">
-              🛰️ 太空站與天韻相機任務
+              class="btn-comic shrink-0 text-xs bg-white hover:bg-sky-50 text-[#0a1428] px-3 py-1 rounded-xl font-bold">
+              🛰️ 天韻相機任務
             </button>
           </div>
 
-          <!-- 填寫範本小提示（點擊試飛改良範本後顯示） -->
-          <div id="templateHintBar" class="hidden flex items-center justify-between gap-2 bg-amber-500/15 border border-amber-400/35 text-amber-200 text-xs px-3 py-1.5 rounded-xl">
-            <span>💡 已填入範本！請將「＿＿＿＿」改為你們的測試數字，並保留出現的問題後按「發送」。</span>
-            <button type="button" onclick="document.getElementById('templateHintBar').classList.add('hidden')" class="text-amber-300 hover:text-white font-bold shrink-0">✕</button>
+          <!-- 填寫範本小提示 -->
+          <div id="templateHintBar" class="hidden flex items-center justify-between gap-2 bg-amber-100 border-2 border-[#0a1428] text-[#0a1428] text-xs font-bold px-3 py-1.5 rounded-xl">
+            <span>💡 已填入範本！請改好測試數字後按「發送」。</span>
+            <button type="button" onclick="document.getElementById('templateHintBar').classList.add('hidden')" class="font-black shrink-0">✕</button>
           </div>
 
           <!-- 隱藏的雙規格檔案輸入：拍照 vs 相簿 -->
           <input id="chatCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleChatPhotoSelected(event)" />
           <input id="chatGalleryInput" type="file" accept="image/*" class="hidden" onchange="handleChatPhotoSelected(event)" />
 
-          <!-- NASA 任務控制輸入列 -->
-          <div class="capsule-dock rounded-2xl p-1.5 sm:p-2 flex items-end gap-1.5 sm:gap-2">
-            <!-- 影相按鈕 -->
+          <!-- 明亮實體輸入控制列 -->
+          <div class="capsule-dock rounded-2xl p-1.5 flex items-end gap-1.5 sm:gap-2">
             <button id="cameraBtn" type="button" onclick="document.getElementById('chatCameraInput').click()" title="立即拍攝設計圖"
-              class="btn-tactile shrink-0 bg-[#0b3d91]/60 hover:bg-[#0b3d91] disabled:opacity-50 text-sky-100 hover:text-white border border-sky-300/35 rounded-xl px-2.5 sm:px-3 py-2 flex flex-col items-center justify-center">
-              <span class="text-base sm:text-lg leading-none">📸</span>
-              <span class="text-[10px] font-bold mt-1">影相</span>
+              class="btn-comic shrink-0 bg-sky-100 hover:bg-sky-200 disabled:opacity-50 text-[#0a1428] rounded-xl px-2.5 sm:px-3 py-2 flex flex-col items-center justify-center">
+              <span class="text-base leading-none">📸</span>
+              <span class="text-[10px] font-black mt-0.5">影相</span>
             </button>
 
-            <!-- 相簿按鈕 -->
             <button id="galleryBtn" type="button" onclick="document.getElementById('chatGalleryInput').click()" title="從相簿選擇設計圖"
-              class="btn-tactile shrink-0 bg-[#0b3d91]/60 hover:bg-[#0b3d91] disabled:opacity-50 text-sky-100 hover:text-white border border-sky-300/35 rounded-xl px-2.5 sm:px-3 py-2 flex flex-col items-center justify-center">
-              <span class="text-base sm:text-lg leading-none">🖼️</span>
-              <span class="text-[10px] font-bold mt-1">相簿</span>
+              class="btn-comic shrink-0 bg-sky-100 hover:bg-sky-200 disabled:opacity-50 text-[#0a1428] rounded-xl px-2.5 sm:px-3 py-2 flex flex-col items-center justify-center">
+              <span class="text-base leading-none">🖼️</span>
+              <span class="text-[10px] font-black mt-0.5">相簿</span>
             </button>
 
-            <!-- 廣東話語音輸入 -->
             <button id="micBtn" type="button" onclick="toggleSpeech()" title="廣東話語音輸入"
-              class="btn-tactile shrink-0 bg-[#0b3d91]/60 hover:bg-[#fc3d21]/80 disabled:opacity-50 text-sky-100 hover:text-white border border-sky-300/35 rounded-xl px-2.5 sm:px-3 py-2 flex flex-col items-center justify-center">
-              <span class="text-base sm:text-lg leading-none">🎤</span>
-              <span id="micLabel" class="text-[10px] font-bold mt-1">語音</span>
+              class="btn-comic shrink-0 bg-amber-100 hover:bg-amber-200 disabled:opacity-50 text-[#0a1428] rounded-xl px-2.5 sm:px-3 py-2 flex flex-col items-center justify-center">
+              <span class="text-base leading-none">🎤</span>
+              <span id="micLabel" class="text-[10px] font-black mt-0.5">語音</span>
             </button>
 
-            <!-- 文字輸入欄 -->
             <textarea id="userInput" rows="2"
-              placeholder="向黎家盈發問，或撳上面「試飛問診表」、左邊上傳設計圖..."
+              placeholder="同黎家盈講嘢、問改良方法，或者影相上傳你張設計圖..."
               oninput="autoResizeTextarea(this)"
-              class="flex-1 bg-transparent text-white placeholder-slate-400 px-2.5 py-2 text-sm sm:text-base focus:outline-none resize-none max-h-36 space-scroll"
+              class="flex-1 bg-transparent text-[#0a1428] placeholder-slate-400 px-2.5 py-1.5 text-sm sm:text-base font-bold focus:outline-none resize-none max-h-32 space-scroll"
               onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendMessage();}"></textarea>
 
-            <!-- NASA 發射紅發送按鈕 -->
             <button id="sendBtn" onclick="sendMessage()"
-              class="btn-comic shrink-0 bg-[#fc3d21] hover:bg-[#d92d14] disabled:bg-slate-700 disabled:text-slate-400 text-white font-black px-4 sm:px-5 py-3.5 rounded-xl text-sm tracking-wide">
+              class="btn-comic shrink-0 bg-[#fc3d21] hover:bg-[#d92d14] disabled:bg-slate-300 disabled:text-slate-500 text-white font-black px-4 sm:px-5 py-3 rounded-xl text-sm tracking-wide">
               發送 🚀
             </button>
           </div>
@@ -3136,8 +3181,24 @@
       bar.classList.remove("hidden");
     }
 
+    function toggleSettingsPopover() {
+      const pop = document.getElementById("settingsPopover");
+      if (pop) pop.classList.toggle("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const pop = document.getElementById("settingsPopover");
+      const btn = document.getElementById("settingsMenuBtn");
+      if (!pop || pop.classList.contains("hidden")) return;
+      if (!pop.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        pop.classList.add("hidden");
+      }
+    });
+
     function showAnnotatedDrawingBanner(imgSrc, annotations) {
       const banner = document.getElementById("annotatedDrawingBanner");
+      const emptyState = document.getElementById("workbenchEmptyState");
+      const zoomBtn = document.getElementById("workbenchZoomBtn");
       const miniImg = document.getElementById("annotatedMiniImg");
       const miniPins = document.getElementById("annotatedMiniPins");
       const scoreBadge = document.getElementById("annotatedScoreBadge");
@@ -3145,6 +3206,8 @@
 
       if (!imgSrc || !Array.isArray(annotations) || annotations.length === 0) {
         banner.classList.add("hidden");
+        if (emptyState) emptyState.classList.remove("hidden");
+        if (zoomBtn) zoomBtn.classList.add("hidden");
         return;
       }
 
@@ -3156,19 +3219,21 @@
       let okCount = 0;
       annotations.forEach(ann => {
         if (ann.status === "ok") okCount++;
-        const dot = document.createElement("span");
-        dot.className = ann.status === "ok"
-          ? "absolute w-2.5 h-2.5 rounded-full bg-emerald-500 border border-white shadow"
-          : "absolute w-2.5 h-2.5 rounded-full bg-amber-500 border border-white shadow";
-        dot.style.left = `${ann.x}%`;
-        dot.style.top = `${ann.y}%`;
-        dot.style.transform = "translate(-50%, -50%)";
-        miniPins.appendChild(dot);
+        const pin = document.createElement("span");
+        pin.className = ann.status === "ok"
+          ? "absolute w-7 h-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-500 text-white border-2 border-[#0a1428] shadow flex items-center justify-center text-xs font-black"
+          : "absolute w-7 h-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#fc3d21] text-white border-2 border-[#0a1428] shadow flex items-center justify-center text-xs font-black drawing-pin-missing";
+        pin.textContent = ann.status === "ok" ? "✓" : "?";
+        pin.style.left = `${ann.x}%`;
+        pin.style.top = `${ann.y}%`;
+        miniPins.appendChild(pin);
       });
 
       if (scoreBadge) {
         scoreBadge.textContent = `已做到 ${okCount} / ${annotations.length} 項`;
       }
+      if (emptyState) emptyState.classList.add("hidden");
+      if (zoomBtn) zoomBtn.classList.remove("hidden");
       banner.classList.remove("hidden");
       if (okCount > 0) {
         launchSpaceConfetti(document.getElementById("laiCharacterRig"), 14);
