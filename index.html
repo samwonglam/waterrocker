@@ -2612,21 +2612,26 @@
     }
 
     /******************************************************************
-     * 6B. 天宮視訊舞台：角色 5 款 AI 手勢動圖狀態機、口部彈出泡泡與歷史抽屜
+     * 6B. 天宮視訊舞台：角色 9 款 AI 手勢動圖狀態機、自然輪替與口部彈出泡泡
      ******************************************************************/
     const LAI_ANIMATION_SRC = {
-      idle: "./lai-avatar.png",
+      idle: "./animations/lai-idle.gif",
+      listen: "./animations/lai-listen.gif",
       greet: "./animations/lai-greet.gif",
       speaking: "./animations/lai-chat.gif",
       chat: "./animations/lai-chat.gif",
+      explain: "./animations/lai-explain.gif",
       happy: "./animations/lai-good.gif",
       good: "./animations/lai-good.gif",
+      cheer: "./animations/lai-cheer.gif",
       thinking: "./animations/lai-improve.gif",
       improve: "./animations/lai-improve.gif",
       angry: "./animations/lai-angry.gif"
     };
+    let laiSpeakCycleTimer = null;
+    let laiSpeakToggle = false;
 
-    // 預載入 5 款黎家盈動態 GIF，切換動作時零閃爍
+    // 預載入全套 9 款黎家盈動態 GIF，切換動作時零閃爍
     (function preloadLaiAnimations() {
       const seen = new Set();
       Object.values(LAI_ANIMATION_SRC).forEach(src => {
@@ -2643,20 +2648,26 @@
       if (/(無關|離題|回到課堂|專心|返嚟.*課堂|只可以傾|請回到|無關話題|唔好講.*無關)/i.test(text)) {
         return "angry";
       }
-      // 2. 設計圖全數已做到 ✅ -> 做得好讚好
+      // 2. 設計圖全數已做到 ✅ -> 雙手歡呼慶祝；有缺項 -> 思考與改進
       if (Array.isArray(annotations) && annotations.length > 0) {
         const hasMissing = annotations.some(a => a && a.status !== "ok");
-        return hasMissing ? "improve" : "good";
+        return hasMissing ? "improve" : "cheer";
       }
       // 3. 有待補充（❓）或改良方向建議 -> 思考與改進
       if (text.includes("❓") || /(改良方向|改良建議|需補充|改善|可以試下|建議你|再完善|缺少)/i.test(text)) {
         return "improve";
       }
-      // 4. 讚賞表現 -> 做得好讚好
-      if (/(做得好|好棒|好清晰|太棒|非常好|全對|齊晒|犀利|優秀|很棒|真棒|讚)/i.test(text)) {
+      // 4. 特別讚賞 -> 歡呼或讚好
+      if (/(全對|齊晒|超犀利|太棒|非常好|大成功)/i.test(text)) {
+        return "cheer";
+      }
+      if (/(做得好|好棒|好清晰|犀利|優秀|很棒|真棒|讚|好叻)/i.test(text)) {
         return "good";
       }
-      // 5. 一般太空／科學對話 -> 自然聊天講解
+      // 5. 較長科學講解 -> 雙手講解；一般對話 -> 自然聊天
+      if (text.length > 55 || /(原理|反作用力|重心|空氣阻力|天韻相機|天宮)/i.test(text)) {
+        return "explain";
+      }
       return "chat";
     }
 
@@ -2670,12 +2681,16 @@
         clearTimeout(laiStateTimer);
         laiStateTimer = null;
       }
+      if (laiSpeakCycleTimer) {
+        clearInterval(laiSpeakCycleTimer);
+        laiSpeakCycleTimer = null;
+      }
 
       const scanning = Boolean(options.scanning);
       rig.dataset.state = state;
       rig.dataset.scanning = scanning ? "true" : "false";
 
-      // 根據狀態切換對應的黎家盈透明動態 GIF（或待命原圖）
+      // 根據狀態切換對應的黎家盈透明動態 GIF
       if (img) {
         const nextSrc = LAI_ANIMATION_SRC[state] || LAI_ANIMATION_SRC.idle;
         if (img.getAttribute("src") !== nextSrc) {
@@ -2683,9 +2698,27 @@
         }
       }
 
+      // 說話／講解時自動喺「單手聊天」同「雙手講解」之間自然輪替，唔會生硬重複
+      if ((state === "speaking" || state === "chat" || state === "explain") && img) {
+        laiSpeakToggle = state === "explain";
+        laiSpeakCycleTimer = setInterval(() => {
+          const cur = rig.dataset.state;
+          if (cur !== "speaking" && cur !== "chat" && cur !== "explain") {
+            clearInterval(laiSpeakCycleTimer);
+            laiSpeakCycleTimer = null;
+            return;
+          }
+          laiSpeakToggle = !laiSpeakToggle;
+          img.setAttribute("src", laiSpeakToggle ? LAI_ANIMATION_SRC.explain : LAI_ANIMATION_SRC.chat);
+        }, 2600);
+      }
+
       if (state === "greet") {
         tag.textContent = "👋 哈囉小工程師！歡迎登上天宮太空站！";
         tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-teal-950/85 border border-teal-300/55 text-teal-100 shadow transition";
+      } else if (state === "listen") {
+        tag.textContent = "👂 黎家盈正留心聽緊你打字／發問...";
+        tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-indigo-950/85 border border-sky-300/55 text-sky-100 shadow transition";
       } else if (state === "thinking") {
         tag.textContent = scanning
           ? "🔍 正在掃描檢視水火箭設計圖..."
@@ -2694,11 +2727,14 @@
       } else if (state === "improve") {
         tag.textContent = "💡 諗到改良好點子啦！一齊試下優化！";
         tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-amber-950/85 border border-amber-300/55 text-amber-100 shadow transition";
-      } else if (state === "speaking" || state === "chat") {
+      } else if (state === "speaking" || state === "chat" || state === "explain") {
         tag.textContent = state === "speaking"
           ? "🎙️ 黎家盈正用廣東話同你講解中..."
           : "💬 黎家盈同你傾緊水火箭科學！";
         tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-sky-900/90 border border-sky-300/60 text-sky-100 shadow transition";
+      } else if (state === "cheer") {
+        tag.textContent = "🎉 好犀利呀！太空站為你拍手歡呼！";
+        tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-amber-500/90 border border-yellow-200 text-slate-950 shadow transition";
       } else if (state === "happy" || state === "good") {
         tag.textContent = "🌟 做得好呀！好有太空工程師風範！";
         tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-emerald-950/85 border border-emerald-400/50 text-emerald-100 shadow transition";
@@ -2718,6 +2754,18 @@
         }, options.durationMs);
       }
     }
+
+    // 學生打字時，黎家盈自動切換為「留心聆聽點頭」動作，互動更自然
+    (function bindTypingListenReaction() {
+      const inp = document.getElementById("userInput");
+      if (!inp) return;
+      inp.addEventListener("input", () => {
+        if (isSending || isAnyTtsPlaying()) return;
+        if (inp.value.trim().length > 0) {
+          setLaiState("listen", { durationMs: 2400 });
+        }
+      });
+    })();
 
     function stopTypewriter() {
       if (typewriterTimer) {
