@@ -35,17 +35,16 @@
       overflow-x: hidden;
     }
 
-    /* 真實水火箭高空飛行背景動態層（低透明度融入 Three.js 3D 太空） */
+    /* 柔和順滑嘅 NASA 軌道大氣微光層（配合 60fps Three.js 3D 太空地球與星海，自然不閃爍） */
     .nasa-bg-gif-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      background-image: url('./animations/bg-water-rocket-flight.gif');
-      background-size: cover;
-      background-position: center;
-      opacity: 0.22;
-      filter: saturate(1.15) contrast(1.06);
+      background:
+        radial-gradient(ellipse 75% 42% at 50% 100%, rgba(14, 165, 233, 0.22) 0%, rgba(11, 61, 145, 0.14) 45%, transparent 75%),
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 82% 24%, rgba(252, 61, 33, 0.06) 0%, transparent 42%);
     }
 
     /* 細緻 NASA 任務控制室儀表掃描紋理 */
