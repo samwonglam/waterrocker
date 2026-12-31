@@ -9,41 +9,55 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap');
 
     :root {
-      --ink: #182230;
-      --paper: #fffbf2;
-      --paper-warm: #fff4dd;
-      --sky-top: #10244d;
-      --sky-mid: #1a3a73;
-      --sky-low: #1f5382;
-      --teal: #14b8a6;
-      --teal-dark: #0f766e;
-      --amber: #fbbf24;
-      --coral: #f97316;
+      --ink: #0a1428;
+      --nasa-blue: #0b3d91;
+      --nasa-blue-dark: #072963;
+      --nasa-red: #fc3d21;
+      --nasa-red-dark: #d92d14;
+      --nasa-cyan: #38bdf8;
+      --paper: #f8fafc;
+      --paper-warm: #f1f5f9;
+      --sky-top: #040917;
+      --sky-mid: #08152e;
+      --sky-low: #0b244d;
     }
 
     body {
-      font-family: 'M PLUS Rounded 1c', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Noto Sans TC', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
       background:
-        radial-gradient(ellipse 90% 55% at 50% 108%, rgba(251, 191, 36, 0.22) 0%, rgba(20, 184, 166, 0.24) 36%, transparent 72%),
-        radial-gradient(ellipse 70% 50% at 15% 12%, rgba(56, 189, 248, 0.22) 0%, transparent 62%),
-        linear-gradient(180deg, #0d1d42 0%, #163366 52%, #1d4d7c 100%);
+        radial-gradient(ellipse 90% 55% at 50% 108%, rgba(11, 61, 145, 0.45) 0%, rgba(56, 189, 248, 0.16) 40%, transparent 72%),
+        radial-gradient(ellipse 65% 45% at 15% 10%, rgba(252, 61, 33, 0.12) 0%, transparent 60%),
+        linear-gradient(180deg, #040917 0%, #07142b 52%, #0b2147 100%);
       color: #f8fafc;
       overflow-x: hidden;
     }
 
-    /* 細緻手繪星點紙感紋理 */
+    /* 真實水火箭高空飛行背景動態層（低透明度融入 Three.js 3D 太空） */
+    .nasa-bg-gif-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: url('./animations/bg-water-rocket-flight.gif');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.22;
+      filter: saturate(1.15) contrast(1.06);
+    }
+
+    /* 細緻 NASA 任務控制室儀表掃描紋理 */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 1;
-      opacity: 0.045;
-      background-image: radial-gradient(rgba(255, 250, 235, 0.9) 0.75px, transparent 0.75px);
-      background-size: 22px 22px;
+      opacity: 0.04;
+      background-image: radial-gradient(rgba(186, 230, 253, 0.9) 0.7px, transparent 0.7px);
+      background-size: 24px 24px;
     }
 
     .font-mono-tech {
@@ -51,63 +65,65 @@
     }
 
     .font-display-fun {
-      font-family: 'Fredoka', 'M PLUS Rounded 1c', 'Noto Sans TC', sans-serif;
+      font-family: 'Space Grotesk', 'Noto Sans TC', sans-serif;
     }
 
-    /* 暖白繪本紙質主卡（與黎家盈粗黑線插畫 100% 呼應，徹底告別 AI 暗黑玻璃框） */
+    /* NASA 飛行手冊實感主卡（潔淨高對比航太白＋NASA 藍/紅精密儀表邊線） */
     .storybook-card {
       background:
-        radial-gradient(circle at 92% 8%, rgba(251, 191, 36, 0.14) 0%, transparent 42%),
-        radial-gradient(circle at 6% 94%, rgba(20, 184, 166, 0.10) 0%, transparent 44%),
-        var(--paper);
+        linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(241, 245, 249, 0.97) 100%);
       color: var(--ink);
-      border: 3px solid var(--ink);
-      box-shadow: 0 10px 0 var(--ink), 0 24px 48px -12px rgba(7, 16, 38, 0.55);
+      border: 2px solid #cbd5e1;
+      box-shadow:
+        0 0 0 1px rgba(11, 61, 145, 0.25),
+        0 24px 60px -16px rgba(2, 6, 23, 0.78),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
     }
 
-    /* 漫畫螢光底線強調 */
+    /* NASA 任務控制室底線標記 */
     .ink-highlight {
       position: relative;
       display: inline-block;
+      color: var(--nasa-blue);
       z-index: 1;
     }
     .ink-highlight::after {
       content: "";
       position: absolute;
-      left: -4px;
-      right: -4px;
-      bottom: 3px;
-      height: 11px;
-      background: #fde047;
-      border-radius: 6px;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 6px;
+      background: rgba(252, 61, 33, 0.28);
+      border-radius: 2px;
       z-index: -1;
-      transform: rotate(-0.8deg);
     }
 
-    /* 太空艙舞台外框（保留 3D 地球與星空透視，加入繪本實感邊框） */
+    /* NASA 任務控制室視訊控制台 */
     .orbital-panel {
-      background: linear-gradient(175deg, rgba(16, 36, 77, 0.78) 0%, rgba(12, 27, 58, 0.86) 100%);
-      backdrop-filter: blur(18px) saturate(130%);
-      -webkit-backdrop-filter: blur(18px) saturate(130%);
-      border: 3px solid rgba(255, 251, 242, 0.24);
+      background: linear-gradient(175deg, rgba(7, 20, 43, 0.80) 0%, rgba(4, 11, 26, 0.88) 100%);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      border: 1.5px solid rgba(56, 189, 248, 0.34);
       box-shadow:
-        0 10px 0 rgba(9, 18, 38, 0.75),
-        0 28px 64px -16px rgba(4, 10, 26, 0.75);
+        0 0 0 1px rgba(11, 61, 145, 0.45),
+        0 28px 68px -16px rgba(2, 6, 23, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
-    /* 實體按壓感繪本按鈕 */
+    /* NASA 航太實體按鍵 */
     .btn-comic {
-      border: 3px solid var(--ink);
-      box-shadow: 0 5px 0 var(--ink);
+      border: 2px solid rgba(10, 20, 40, 0.88);
+      box-shadow: 0 4px 0 rgba(10, 20, 40, 0.88), 0 10px 22px -8px rgba(11, 61, 145, 0.45);
       transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.14s ease, background-color 0.16s ease;
     }
     .btn-comic:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 7px 0 var(--ink);
+      box-shadow: 0 6px 0 rgba(10, 20, 40, 0.88), 0 14px 28px -8px rgba(252, 61, 33, 0.4);
     }
     .btn-comic:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 var(--ink);
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(10, 20, 40, 0.88);
     }
 
     /* 彈性觸感按鈕 */
@@ -121,41 +137,42 @@
       transform: translateY(1px) scale(0.97);
     }
 
-    /* 暖白紙本漫畫對話泡泡強化 */
+    /* 暖白高可讀漫畫對話泡泡（保留小學生閱讀舒適度，配 NASA 深藍墨線） */
     .bubble-light {
-      border: 3px solid var(--ink) !important;
-      box-shadow: 0 7px 0 rgba(24, 34, 48, 0.88), 0 18px 34px -12px rgba(4, 10, 26, 0.55) !important;
+      border: 2.5px solid #0b3d91 !important;
+      box-shadow: 0 6px 0 rgba(7, 20, 43, 0.85), 0 18px 34px -12px rgba(2, 6, 23, 0.65) !important;
     }
 
-    /* 暖白紙感底部操作膠囊 */
+    /* 底部操作指令列 */
     .capsule-dock {
-      background: rgba(15, 31, 64, 0.9);
-      border: 2px solid rgba(255, 251, 242, 0.22);
-      box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      background: rgba(6, 16, 36, 0.92);
+      border: 1.5px solid rgba(56, 189, 248, 0.32);
+      box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .capsule-dock:focus-within {
-      border-color: #fde047;
-      box-shadow: 0 10px 30px -10px rgba(251, 191, 36, 0.28), 0 0 0 3px rgba(253, 224, 71, 0.18);
+      border-color: #38bdf8;
+      box-shadow: 0 10px 30px -10px rgba(56, 189, 248, 0.35), 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
 
-    /* 班別一鍵點選實體膠囊 */
+    /* NASA 機組班別／學號一鍵點選鍵 */
     .class-chip {
-      border: 2.5px solid var(--ink);
+      border: 2px solid #0b3d91;
       background: #ffffff;
-      color: var(--ink);
-      box-shadow: 0 3px 0 var(--ink);
-      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      color: #0b3d91;
+      box-shadow: 0 2px 0 #0b3d91;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease, color 0.14s ease;
     }
     .class-chip:hover {
-      background: #fef9c3;
+      background: #e0f2fe;
       transform: translateY(-1px);
     }
     .class-chip.active {
-      background: #14b8a6;
+      background: #0b3d91;
       color: #ffffff;
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--ink);
+      border-color: #072963;
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #072963;
     }
 
     /* 黎家盈半身像柔和漂浮動畫 */
@@ -446,104 +463,125 @@
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-sky-400/30">
 
-  <!-- Three.js 3D 天宮軌道地球與星海畫布 -->
+  <!-- 真實水火箭高空飛行背景動態 GIF 層 -->
+  <div class="nasa-bg-gif-layer" aria-hidden="true"></div>
+
+  <!-- Three.js 3D 天宮軌道地球與互動水火箭畫布 -->
   <canvas id="spaceCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
-  <!-- 主介面容器（置於 3D 背景之上） -->
+  <!-- 主介面容器（置於背景之上） -->
   <div class="relative z-10 min-h-screen flex flex-col">
 
-    <!-- ================= 畫面 0：入口角色選擇（暖白繪本 × 太空實驗室風格） ================= -->
+    <!-- ================= 畫面 0：入口角色選擇（NASA 太空總署任務控制室風格） ================= -->
     <section id="roleView" class="flex-1 flex items-center justify-center p-4 sm:p-8">
       <div id="roleHeroCard" class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
 
-        <!-- 左側：黎家盈動態揮手迎賓舞台（無暗黑框、無標籤遮擋身體） -->
-        <div class="lg:col-span-5 flex flex-col items-center justify-center relative pt-2">
+        <!-- 左側：黎家盈動態揮手迎賓＋真實水火箭發射台實況監視器 -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center relative space-y-3">
           <!-- 漫畫感歡迎語氣泡 -->
-          <div class="relative z-20 mb-2 bg-[#fffbf2] text-[#182230] border-[3px] border-[#182230] rounded-[1.5rem] px-5 py-3 shadow-[0_6px_0_#182230] max-w-[300px] text-center">
+          <div class="relative z-20 bg-white text-[#0a1428] border-[2.5px] border-[#0b3d91] rounded-2xl px-5 py-3 shadow-[0_6px_0_#072963] max-w-[310px] text-center">
             <p class="text-sm sm:text-[15px] font-extrabold leading-snug">
-              哈囉小工程師！準備好設計你支水火箭未呀？
+              哈囉小工程師！準備好喺發射台設計你支水火箭未呀？
             </p>
-            <div class="absolute -bottom-[10px] left-1/2 -translate-x-1/2 w-4 h-4 bg-[#fffbf2] border-r-[3px] border-b-[3px] border-[#182230] rotate-45"></div>
+            <div class="absolute -bottom-[9px] left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-r-[2.5px] border-b-[2.5px] border-[#0b3d91] rotate-45"></div>
           </div>
 
-          <!-- 暖陽軌道光圈與活潑揮手 GIF -->
-          <div class="relative flex items-center justify-center w-64 h-64 sm:w-72 sm:h-72 mt-1">
-            <div class="orbit-ring-spin absolute inset-1 rounded-full border-2 border-dashed border-amber-200/50 pointer-events-none"></div>
-            <div class="absolute inset-5 rounded-full bg-[radial-gradient(circle_at_50%_40%,rgba(254,240,138,0.38),rgba(20,184,166,0.22)_58%,transparent_75%)] pointer-events-none"></div>
+          <!-- NASA 軌道光圈與活潑揮手 GIF -->
+          <div class="relative flex items-center justify-center w-60 h-60 sm:w-64 sm:h-64">
+            <div class="orbit-ring-spin absolute inset-1 rounded-full border-2 border-dashed border-sky-300/50 pointer-events-none"></div>
+            <div class="absolute inset-5 rounded-full bg-[radial-gradient(circle_at_50%_40%,rgba(56,189,248,0.34),rgba(11,61,145,0.28)_60%,transparent_76%)] pointer-events-none"></div>
             <img src="./animations/lai-greet.gif" onerror="this.onerror=null;this.src='./lai-avatar.png';" alt="香港預備太空人 黎家盈 揮手打招呼"
-              class="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_14px_24px_rgba(8,18,40,0.55)]" />
+              class="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_14px_24px_rgba(2,6,23,0.68)]" />
           </div>
 
-          <!-- 角色名牌（完整置於下方，絕不遮擋服裝） -->
-          <div class="mt-1 inline-flex items-center gap-2 bg-[#fde047] text-[#182230] border-[2.5px] border-[#182230] shadow-[0_4px_0_#182230] rounded-full px-4 py-1 text-xs font-black tracking-wide">
-            <span>👩‍🚀 黎家盈</span>
-            <span class="opacity-40">|</span>
-            <span>香港預備太空人</span>
+          <!-- 真實水火箭發射台實況監視器（NASA 風格） -->
+          <div class="w-full max-w-[310px] rounded-2xl overflow-hidden border border-sky-400/45 bg-slate-950/85 shadow-2xl">
+            <div class="flex items-center justify-between px-3 py-1.5 bg-[#0b3d91] text-[10px] font-mono-tech font-bold tracking-wider text-white">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#fc3d21] pulse-dot"></span>
+                PAD-HK · LIVE WATER ROCKET
+              </span>
+              <span class="text-sky-200">H2O THRUST</span>
+            </div>
+            <div class="relative aspect-video bg-slate-900">
+              <img src="./animations/bg-water-rocket-launch.gif" alt="真實水火箭發射實況動圖"
+                class="w-full h-full object-cover" />
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 via-transparent to-transparent px-3 py-1.5 flex items-center justify-between text-[10px] font-mono-tech text-sky-100">
+                <span>PRESSURE: 60 PSI</span>
+                <span>WATER: 1/3 VOL</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- 右側：暖白繪本任務登機主卡 -->
-        <div class="lg:col-span-7 storybook-card rounded-[2rem] p-6 sm:p-8 space-y-6 relative overflow-hidden">
-          <!-- 頂部郵戳式任務標頭 -->
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b-2 border-dashed border-slate-300 text-xs">
-            <span class="inline-flex items-center gap-1.5 bg-teal-100 text-teal-900 border-2 border-[#182230] rounded-lg px-2.5 py-1 font-black tracking-wide">
-              香港小學五年級科學科・工程設計
-            </span>
-            <span class="font-mono-tech text-[11px] font-bold text-slate-600 bg-amber-100/90 border border-amber-300 rounded-lg px-2.5 py-1">
-              天宮軌道 400 KM · <span id="roleOrbitClock">HK --:--</span>
-            </span>
-          </div>
-
-          <!-- 主標題與簡介 -->
-          <div class="space-y-3">
-            <h1 class="text-3xl sm:text-4xl font-black text-[#182230] tracking-tight leading-tight">
-              水火箭工程顧問：<span class="ink-highlight">黎家盈</span>
-            </h1>
-            <p class="text-[15px] sm:text-base text-slate-700 font-medium leading-relaxed">
-              登上天宮太空工作坊！影相上傳你的水火箭設計圖，立即獲得<strong class="text-teal-800 font-black">圖上即時標記批改</strong>，仲可以用廣東話同黎家盈研究改良原理！
-            </p>
-          </div>
-
-          <!-- 3 步任務流程小圖卡 -->
-          <div class="grid grid-cols-3 gap-2.5 text-center">
-            <div class="bg-[#fff4dd] border-2 border-[#182230] rounded-2xl p-3">
-              <div class="w-7 h-7 mx-auto mb-1.5 rounded-full bg-amber-300 border-2 border-[#182230] text-[#182230] font-black text-xs flex items-center justify-center">1</div>
-              <div class="text-xs sm:text-sm font-black text-[#182230]">畫設計圖</div>
-              <div class="text-[11px] text-slate-600 mt-0.5">標齊 4 項標準</div>
-            </div>
-            <div class="bg-[#ecfdf5] border-2 border-[#182230] rounded-2xl p-3">
-              <div class="w-7 h-7 mx-auto mb-1.5 rounded-full bg-teal-300 border-2 border-[#182230] text-[#182230] font-black text-xs flex items-center justify-center">2</div>
-              <div class="text-xs sm:text-sm font-black text-[#182230]">即時批改</div>
-              <div class="text-[11px] text-slate-600 mt-0.5">圖上 ✅ / ❓ 提示</div>
-            </div>
-            <div class="bg-[#eff6ff] border-2 border-[#182230] rounded-2xl p-3">
-              <div class="w-7 h-7 mx-auto mb-1.5 rounded-full bg-sky-300 border-2 border-[#182230] text-[#182230] font-black text-xs flex items-center justify-center">3</div>
-              <div class="text-xs sm:text-sm font-black text-[#182230]">試飛改良</div>
-              <div class="text-[11px] text-slate-600 mt-0.5">問原理飛更遠</div>
-            </div>
-          </div>
-
-          <!-- 主次分明按鈕區：學生大主鍵 + 教師次鍵 -->
-          <div class="space-y-3 pt-1">
-            <button onclick="openStudentLogin()"
-              class="btn-comic w-full bg-[#14b8a6] hover:bg-[#0d9488] text-white rounded-2xl px-6 py-4 flex items-center justify-between gap-4 text-left">
-              <div class="flex items-center gap-3.5">
-                <span class="w-12 h-12 rounded-xl bg-[#fffbf2] border-2 border-[#182230] flex items-center justify-center text-2xl shrink-0">🚀</span>
-                <div>
-                  <div class="text-lg sm:text-xl font-black tracking-wide leading-tight">學生進入太空艙</div>
-                  <div class="text-xs sm:text-sm text-teal-50 font-bold mt-0.5">選擇班別與學號，立即與黎家盈對話</div>
-                </div>
+        <!-- 右側：NASA 任務簡報主控卡 -->
+        <div class="lg:col-span-7 storybook-card rounded-[1.75rem] overflow-hidden relative">
+          <!-- NASA 頂部任務控制色帶 -->
+          <div class="bg-[#0b3d91] px-6 py-3.5 flex flex-wrap items-center justify-between gap-2 text-white border-b-4 border-[#fc3d21]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-[#fc3d21] border-2 border-white flex items-center justify-center font-mono-tech font-black text-xs shadow">HK</span>
+              <div>
+                <div class="font-mono-tech text-[10px] font-bold tracking-[0.2em] text-sky-200 uppercase">MISSION CONTROL · H2O-ROCKET-05</div>
+                <div class="text-xs font-bold text-white">香港小學五年級科學科・工程設計</div>
               </div>
-              <span class="text-2xl font-black shrink-0">➜</span>
-            </button>
+            </div>
+            <span class="font-mono-tech text-[11px] font-bold text-sky-100 bg-slate-950/40 border border-sky-300/35 rounded-lg px-2.5 py-1">
+              ALT 400 KM · <span id="roleOrbitClock">HK --:--</span>
+            </span>
+          </div>
 
-            <div class="flex items-center justify-between gap-3 pt-1">
-              <span class="text-xs text-slate-500 font-bold">🎙️ 支援香港廣東話語音互動</span>
-              <button onclick="openTeacherModal()"
-                class="btn-comic bg-[#fff4dd] hover:bg-[#fde68a] text-[#182230] rounded-xl px-4 py-2 text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0">
-                <span>👩‍🏫</span>
-                <span>教師後台登入</span>
+          <div class="p-6 sm:p-8 space-y-6">
+            <!-- 主標題與簡介 -->
+            <div class="space-y-3">
+              <h1 class="text-3xl sm:text-4xl font-black text-[#0a1428] tracking-tight leading-tight">
+                水火箭工程顧問：<span class="ink-highlight">黎家盈</span>
+              </h1>
+              <p class="text-[15px] sm:text-base text-slate-700 font-medium leading-relaxed">
+                歡迎進入水火箭任務控制室！影相上傳你的水火箭設計圖，立即獲得<strong class="text-[#0b3d91] font-black">圖上即時標記批改</strong>，仲可以用地道廣東話同黎家盈研究反作用力同試飛改良！
+              </p>
+            </div>
+
+            <!-- 3 步 NASA 飛行任務流程 -->
+            <div class="grid grid-cols-3 gap-2.5 text-left">
+              <div class="bg-slate-50 border border-slate-300 rounded-xl p-3 relative overflow-hidden">
+                <div class="font-mono-tech text-[10px] font-black text-[#fc3d21] tracking-wider">STEP 01</div>
+                <div class="text-xs sm:text-sm font-black text-[#0a1428] mt-0.5">繪製藍圖</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">標齊 4 項標準</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-300 rounded-xl p-3 relative overflow-hidden">
+                <div class="font-mono-tech text-[10px] font-black text-[#0b3d91] tracking-wider">STEP 02</div>
+                <div class="text-xs sm:text-sm font-black text-[#0a1428] mt-0.5">視覺掃描</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">圖上 ✅ / ❓ 提示</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-300 rounded-xl p-3 relative overflow-hidden">
+                <div class="font-mono-tech text-[10px] font-black text-sky-700 tracking-wider">STEP 03</div>
+                <div class="text-xs sm:text-sm font-black text-[#0a1428] mt-0.5">試飛推進</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">改良飛得更遠</div>
+              </div>
+            </div>
+
+            <!-- 主次分明按鈕區：NASA 紅主發射鍵 + 教師後台次鍵 -->
+            <div class="space-y-3 pt-1">
+              <button onclick="openStudentLogin()"
+                class="btn-comic w-full bg-[#fc3d21] hover:bg-[#d92d14] text-white rounded-2xl px-6 py-4 flex items-center justify-between gap-4 text-left">
+                <div class="flex items-center gap-3.5">
+                  <span class="w-12 h-12 rounded-xl bg-white/15 border border-white/35 flex items-center justify-center text-2xl shrink-0">🚀</span>
+                  <div>
+                    <div class="font-mono-tech text-[10px] font-bold tracking-[0.2em] text-orange-100 uppercase">GO FOR LAUNCH</div>
+                    <div class="text-lg sm:text-xl font-black tracking-wide leading-tight">學生進入任務控制室</div>
+                  </div>
+                </div>
+                <span class="text-2xl font-black shrink-0">➜</span>
               </button>
+
+              <div class="flex items-center justify-between gap-3 pt-1">
+                <span class="text-xs text-slate-600 font-bold">🎙️ 支援 Azure 香港廣東話女聲即時互動</span>
+                <button onclick="openTeacherModal()"
+                  class="btn-comic bg-[#0b3d91] hover:bg-[#072963] text-white rounded-xl px-4 py-2 text-xs sm:text-sm font-black flex items-center gap-1.5 shrink-0">
+                  <span>👩‍🏫</span>
+                  <span>教師後台</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -551,54 +589,54 @@
       </div>
     </section>
 
-    <!-- ================= 畫面 1：學生登入介面（互動水火箭發射台登機證） ================= -->
+    <!-- ================= 畫面 1：學生登入介面（NASA 水火箭發射台機組登機證） ================= -->
     <section id="studentLoginView" class="hidden flex-1 flex items-center justify-center p-3 sm:p-6">
-      <div class="max-w-3xl w-full grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+      <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
 
-        <!-- 左側：黎家盈登機引導＋即時火箭充氣進度 -->
+        <!-- 左側：黎家盈登機引導＋真實水火箭發射預覽＋進度條 -->
         <div class="md:col-span-5 flex flex-col items-center text-center space-y-3">
-          <div class="relative bg-[#fffbf2] text-[#182230] border-[3px] border-[#182230] rounded-[1.4rem] px-4 py-3 shadow-[0_6px_0_#182230] w-full max-w-[270px]">
+          <div class="relative bg-white text-[#0a1428] border-[2.5px] border-[#0b3d91] rounded-2xl px-4 py-3 shadow-[0_6px_0_#072963] w-full max-w-[290px]">
             <p id="loginGuideSpeech" class="text-sm font-extrabold leading-snug">
               揀咗班別同學號，我哋就即刻打氣發射水火箭上太空站啦！
             </p>
-            <div class="absolute -bottom-[10px] left-1/2 -translate-x-1/2 w-4 h-4 bg-[#fffbf2] border-r-[3px] border-b-[3px] border-[#182230] rotate-45"></div>
+            <div class="absolute -bottom-[9px] left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-r-[2.5px] border-b-[2.5px] border-[#0b3d91] rotate-45"></div>
           </div>
 
-          <div class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
-            <div class="orbit-ring-spin absolute inset-1 rounded-full border-2 border-dashed border-amber-200/55 pointer-events-none"></div>
-            <div class="absolute inset-4 rounded-full bg-[radial-gradient(circle_at_50%_45%,rgba(253,224,71,0.34),rgba(20,184,166,0.22)_60%,transparent_76%)] pointer-events-none"></div>
+          <div class="relative w-44 h-44 sm:w-48 sm:h-48 flex items-center justify-center">
+            <div class="orbit-ring-spin absolute inset-1 rounded-full border-2 border-dashed border-sky-300/55 pointer-events-none"></div>
+            <div class="absolute inset-4 rounded-full bg-[radial-gradient(circle_at_50%_45%,rgba(56,189,248,0.34),rgba(11,61,145,0.28)_62%,transparent_76%)] pointer-events-none"></div>
             <img id="loginLaiImg" src="./animations/lai-greet.gif" onerror="this.onerror=null;this.src='./lai-avatar.png';" alt="黎家盈迎賓"
-              class="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_12px_20px_rgba(8,18,40,0.55)]" />
+              class="relative z-10 h-[92%] w-auto object-contain drop-shadow-[0_12px_20px_rgba(2,6,23,0.65)]" />
           </div>
 
-          <!-- 即時登機進度條（互動感） -->
-          <div class="w-full max-w-[260px] bg-slate-950/65 border-2 border-white/20 rounded-2xl p-3 backdrop-blur-md">
-            <div class="flex items-center justify-between text-[11px] font-black mb-1.5">
-              <span class="text-amber-200">🚀 登機準備進度</span>
-              <span id="loginReadyBadge" class="text-teal-200">0 / 2 步</span>
+          <!-- 即時 NASA 發射準備進度儀表 -->
+          <div class="w-full max-w-[290px] bg-slate-950/80 border border-sky-400/40 rounded-2xl p-3 backdrop-blur-md shadow-xl">
+            <div class="flex items-center justify-between text-[11px] font-mono-tech font-bold mb-1.5">
+              <span class="text-sky-300">LAUNCH CHECKLIST</span>
+              <span id="loginReadyBadge" class="text-amber-300">0 / 2 步</span>
             </div>
             <div class="w-full h-3 rounded-full bg-slate-800 border border-white/15 overflow-hidden">
-              <div id="loginProgressBar" class="h-full w-[12%] rounded-full bg-gradient-to-r from-teal-400 via-amber-300 to-orange-400 transition-all duration-300"></div>
+              <div id="loginProgressBar" class="h-full w-[12%] rounded-full bg-gradient-to-r from-[#0b3d91] via-[#38bdf8] to-[#fc3d21] transition-all duration-300"></div>
             </div>
-            <p id="loginBoardingSummary" class="text-[11px] text-sky-100/90 font-bold mt-1.5 truncate">未揀班別同學號</p>
+            <p id="loginBoardingSummary" class="text-[11px] text-sky-100 font-bold mt-1.5 truncate">未揀班別同學號</p>
           </div>
         </div>
 
-        <!-- 右側：實體手繪感登機證主卡 -->
-        <div class="md:col-span-7 storybook-card rounded-[2rem] overflow-hidden relative">
-          <!-- 登機證頂部色帶 -->
-          <div class="bg-[#14b8a6] border-b-[3px] border-[#182230] px-5 py-3.5 flex items-center justify-between text-white">
+        <!-- 右側：NASA 機組人員登機證主卡 -->
+        <div class="md:col-span-7 storybook-card rounded-[1.75rem] overflow-hidden relative">
+          <!-- NASA 藍頂部色帶＋紅線 -->
+          <div class="bg-[#0b3d91] border-b-4 border-[#fc3d21] px-5 py-3.5 flex items-center justify-between text-white">
             <div>
-              <p class="font-mono-tech text-[10px] font-bold tracking-[0.2em] text-teal-100 uppercase">TIANGONG LAUNCHPAD PASS</p>
-              <h2 class="text-lg sm:text-xl font-black tracking-wide">天宮太空站登機證</h2>
+              <p class="font-mono-tech text-[10px] font-bold tracking-[0.2em] text-sky-200 uppercase">CREW BOARDING PASS · PAD 39A-HK</p>
+              <h2 class="text-lg sm:text-xl font-black tracking-wide">太空總署機組登機證</h2>
             </div>
-            <span class="bg-[#fde047] text-[#182230] border-2 border-[#182230] rounded-xl px-2.5 py-1 text-xs font-black">小五科學</span>
+            <span class="bg-[#fc3d21] text-white border border-white/60 rounded-lg px-2.5 py-1 font-mono-tech text-[11px] font-black">P5-SCI</span>
           </div>
 
           <div class="p-5 sm:p-6 space-y-4">
             <!-- ① 1-Tap 班別快速點選 -->
             <div>
-              <label for="classSelect" class="block text-sm font-black text-[#182230] mb-2">① 撳一下揀你嘅班別</label>
+              <label for="classSelect" class="block text-sm font-black text-[#0a1428] mb-2">① 撳一下揀你嘅班別（FLIGHT CREW）</label>
               <div id="classChipGroup" class="grid grid-cols-5 gap-2">
                 <button type="button" onclick="pickStudentClass('5A')" data-class-chip="5A" class="class-chip rounded-xl py-2.5 text-sm font-black">5A</button>
                 <button type="button" onclick="pickStudentClass('5B')" data-class-chip="5B" class="class-chip rounded-xl py-2.5 text-sm font-black">5B</button>
@@ -619,8 +657,8 @@
             <!-- ② 1-Tap 太空艙座位學號格（1 - 34 號） -->
             <div>
               <div class="flex items-center justify-between mb-2">
-                <label for="studentIdSelect" class="block text-sm font-black text-[#182230]">② 撳一下揀你嘅學號</label>
-                <span id="selectedSeatTag" class="text-xs font-black text-teal-800 bg-teal-100 border border-teal-300 rounded-full px-2.5 py-0.5">未揀學號</span>
+                <label for="studentIdSelect" class="block text-sm font-black text-[#0a1428]">② 撳一下揀你嘅學號（SEAT NO.）</label>
+                <span id="selectedSeatTag" class="text-xs font-black text-[#0b3d91] bg-sky-100 border border-sky-300 rounded-full px-2.5 py-0.5">未揀學號</span>
               </div>
               <div id="seatNumberGrid" class="grid grid-cols-7 sm:grid-cols-9 gap-1.5 max-h-40 overflow-y-auto space-scroll pr-1 p-1"></div>
               <select id="studentIdSelect" onchange="syncSeatChipUI(this.value)" class="sr-only" aria-label="選擇學號">
@@ -630,12 +668,12 @@
 
             <div class="border-t-2 border-dashed border-slate-300 pt-3.5 space-y-2.5">
               <button id="launchLoginBtn" onclick="startStudentChat()"
-                class="btn-comic w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-black text-base sm:text-lg py-3.5 rounded-2xl tracking-wide flex items-center justify-center gap-2">
-                <span>🚀 點火發射！即刻搵黎家盈</span>
+                class="btn-comic w-full bg-[#fc3d21] hover:bg-[#d92d14] text-white font-black text-base sm:text-lg py-3.5 rounded-2xl tracking-wide flex items-center justify-center gap-2">
+                <span>🔥 IGNITION · 點火發射搵黎家盈！</span>
               </button>
 
               <button onclick="backToRoleView()"
-                class="w-full text-xs font-bold text-slate-500 hover:text-[#182230] py-1 transition">
+                class="w-full text-xs font-bold text-slate-500 hover:text-[#0b3d91] py-1 transition">
                 ← 返去主頁
               </button>
             </div>
