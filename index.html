@@ -2650,7 +2650,7 @@
     }
 
     /******************************************************************
-     * 6B. 天宮視訊舞台：角色 9 款 AI 手勢動圖狀態機、自然輪替與口部彈出泡泡
+     * 6B. 天宮視訊舞台：角色 13 款 AI 手勢動圖狀態機、自然輪替與口部彈出泡泡
      ******************************************************************/
     const LAI_ANIMATION_SRC = {
       idle: "./animations/lai-idle.gif",
@@ -2659,6 +2659,10 @@
       speaking: "./animations/lai-chat.gif",
       chat: "./animations/lai-chat.gif",
       explain: "./animations/lai-explain.gif",
+      nod: "./animations/lai-nod.gif",
+      scan: "./animations/lai-scan.gif",
+      wow: "./animations/lai-wow.gif",
+      encourage: "./animations/lai-encourage.gif",
       happy: "./animations/lai-good.gif",
       good: "./animations/lai-good.gif",
       cheer: "./animations/lai-cheer.gif",
@@ -2666,10 +2670,15 @@
       improve: "./animations/lai-improve.gif",
       angry: "./animations/lai-angry.gif"
     };
+    const LAI_SPEAK_CYCLE = [
+      LAI_ANIMATION_SRC.chat,
+      LAI_ANIMATION_SRC.explain,
+      LAI_ANIMATION_SRC.nod
+    ];
     let laiSpeakCycleTimer = null;
-    let laiSpeakToggle = false;
+    let laiSpeakCycleIdx = 0;
 
-    // 預載入全套 9 款黎家盈動態 GIF，切換動作時零閃爍
+    // 預載入全套 13 款黎家盈動態 GIF，切換動作時零閃爍
     (function preloadLaiAnimations() {
       const seen = new Set();
       Object.values(LAI_ANIMATION_SRC).forEach(src => {
@@ -2691,19 +2700,26 @@
         const hasMissing = annotations.some(a => a && a.status !== "ok");
         return hasMissing ? "improve" : "cheer";
       }
-      // 3. 有待補充（❓）或改良方向建議 -> 思考與改進
+      // 3. 加油鼓勵語氣 -> 握拳加油打氣
+      if (/(加油|唔緊要|唔使怕|再試下|一步步|慢慢嚟|下次會更好)/i.test(text)) {
+        return "encourage";
+      }
+      // 4. 有待補充（❓）或改良方向建議 -> 思考與改進
       if (text.includes("❓") || /(改良方向|改良建議|需補充|改善|可以試下|建議你|再完善|缺少)/i.test(text)) {
         return "improve";
       }
-      // 4. 特別讚賞 -> 歡呼或讚好
+      // 5. 特別讚賞 -> 歡呼、驚喜或讚好
       if (/(全對|齊晒|超犀利|太棒|非常好|大成功)/i.test(text)) {
         return "cheer";
+      }
+      if (/(好有創意|好特別|哇|好壯觀|神奇|天韻相機|宇宙|星空)/i.test(text)) {
+        return "wow";
       }
       if (/(做得好|好棒|好清晰|犀利|優秀|很棒|真棒|讚|好叻)/i.test(text)) {
         return "good";
       }
-      // 5. 較長科學講解 -> 雙手講解；一般對話 -> 自然聊天
-      if (text.length > 55 || /(原理|反作用力|重心|空氣阻力|天韻相機|天宮)/i.test(text)) {
+      // 6. 較長科學講解 -> 雙手講解；一般對話 -> 自然聊天
+      if (text.length > 55 || /(原理|反作用力|重心|空氣阻力|天宮)/i.test(text)) {
         return "explain";
       }
       return "chat";
@@ -2728,27 +2744,29 @@
       rig.dataset.state = state;
       rig.dataset.scanning = scanning ? "true" : "false";
 
-      // 根據狀態切換對應的黎家盈透明動態 GIF
+      // 根據狀態切換對應的黎家盈透明動態 GIF（掃描設計圖時專用放大鏡看藍圖動圖！）
       if (img) {
-        const nextSrc = LAI_ANIMATION_SRC[state] || LAI_ANIMATION_SRC.idle;
+        const nextSrc = (state === "thinking" && scanning)
+          ? LAI_ANIMATION_SRC.scan
+          : (LAI_ANIMATION_SRC[state] || LAI_ANIMATION_SRC.idle);
         if (img.getAttribute("src") !== nextSrc) {
           img.setAttribute("src", nextSrc);
         }
       }
 
-      // 說話／講解時自動喺「單手聊天」同「雙手講解」之間自然輪替，唔會生硬重複
-      if ((state === "speaking" || state === "chat" || state === "explain") && img) {
-        laiSpeakToggle = state === "explain";
+      // 說話／講解時自動喺「單手聊天 → 雙手講解 → 溫柔點頭」3 款手勢間自然輪替
+      if ((state === "speaking" || state === "chat" || state === "explain" || state === "nod") && img) {
+        laiSpeakCycleIdx = state === "explain" ? 1 : (state === "nod" ? 2 : 0);
         laiSpeakCycleTimer = setInterval(() => {
           const cur = rig.dataset.state;
-          if (cur !== "speaking" && cur !== "chat" && cur !== "explain") {
+          if (cur !== "speaking" && cur !== "chat" && cur !== "explain" && cur !== "nod") {
             clearInterval(laiSpeakCycleTimer);
             laiSpeakCycleTimer = null;
             return;
           }
-          laiSpeakToggle = !laiSpeakToggle;
-          img.setAttribute("src", laiSpeakToggle ? LAI_ANIMATION_SRC.explain : LAI_ANIMATION_SRC.chat);
-        }, 2600);
+          laiSpeakCycleIdx = (laiSpeakCycleIdx + 1) % LAI_SPEAK_CYCLE.length;
+          img.setAttribute("src", LAI_SPEAK_CYCLE[laiSpeakCycleIdx]);
+        }, 2500);
       }
 
       if (state === "greet") {
@@ -2759,13 +2777,19 @@
         tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-indigo-950/85 border border-sky-300/55 text-sky-100 shadow transition";
       } else if (state === "thinking") {
         tag.textContent = scanning
-          ? "🔍 正在掃描檢視水火箭設計圖..."
+          ? "🔍 黎家盈正拎住放大鏡仔細睇你張設計圖..."
           : "🛰️ 天宮訊號接收中，正在思考...";
         tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-amber-950/85 border border-amber-400/45 text-amber-200 shadow transition";
       } else if (state === "improve") {
         tag.textContent = "💡 諗到改良好點子啦！一齊試下優化！";
         tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-amber-950/85 border border-amber-300/55 text-amber-100 shadow transition";
-      } else if (state === "speaking" || state === "chat" || state === "explain") {
+      } else if (state === "encourage") {
+        tag.textContent = "💪 加油呀小工程師！一步步嚟一定得！";
+        tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-orange-950/85 border border-orange-300/55 text-orange-100 shadow transition";
+      } else if (state === "wow") {
+        tag.textContent = "✨ 哇！好有創意同太空探索精神呀！";
+        tag.className = "mt-1 text-[11px] font-bold px-3.5 py-1 rounded-full bg-sky-900/90 border border-yellow-300/65 text-yellow-100 shadow transition";
+      } else if (state === "speaking" || state === "chat" || state === "explain" || state === "nod") {
         tag.textContent = state === "speaking"
           ? "🎙️ 黎家盈正用廣東話同你講解中..."
           : "💬 黎家盈同你傾緊水火箭科學！";
