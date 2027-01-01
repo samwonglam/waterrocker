@@ -941,6 +941,29 @@
                 </button>
               </div>
 
+              <!-- 🏅 太空工程師 3 星任務徽章進度列 -->
+              <div id="missionBadgeStrip" class="bg-white border-2 border-[#0a1428] rounded-2xl p-2.5 shadow-[0_3px_0_#0a1428] shrink-0 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="engineerRankBadge" class="text-xs font-black text-[#0b3d91] bg-sky-100 border border-sky-300 px-2.5 py-0.5 rounded-full">
+                    🥉 見習工程師
+                  </span>
+                  <span id="engineerStarCount" class="font-mono-tech text-[11px] font-black text-[#fc3d21]">
+                    ★ 0 / 3 任務
+                  </span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-black">
+                  <div id="missionStep1" class="rounded-lg border border-slate-300 bg-slate-100 text-slate-500 px-1.5 py-1 transition">
+                    ☆ 上傳設計圖
+                  </div>
+                  <div id="missionStep2" class="rounded-lg border border-slate-300 bg-slate-100 text-slate-500 px-1.5 py-1 transition">
+                    ☆ 4/4 全 ✅
+                  </div>
+                  <div id="missionStep3" class="rounded-lg border border-slate-300 bg-slate-100 text-slate-500 px-1.5 py-1 transition">
+                    ☆ 試飛改良
+                  </div>
+                </div>
+              </div>
+
               <!-- 狀態 A：未上傳設計圖時 — 顯示 4 項標準核對卡＋直接上傳按鈕 -->
               <div id="workbenchEmptyState" class="flex-1 flex flex-col justify-center items-center text-center p-3 sm:p-4 space-y-4">
                 <div class="w-16 h-16 rounded-2xl bg-sky-100 border-[2.5px] border-[#0a1428] shadow-[0_4px_0_#0a1428] flex items-center justify-center text-3xl">
@@ -985,14 +1008,17 @@
                 </div>
               </div>
 
-              <!-- 狀態 B：已上傳設計圖 — 直接喺方格紙藍圖板上顯示圖片＋互動 ✅/❓ 圖釘 -->
-              <div id="annotatedDrawingBanner" class="hidden flex-1 flex flex-col gap-2.5">
-                <div class="flex items-center justify-between gap-2 bg-white border-2 border-[#0a1428] rounded-xl px-3 py-2 shadow-[0_3px_0_#0a1428]">
+              <!-- 狀態 B：已上傳設計圖 — 直接喺方格紙藍圖板上顯示圖片＋互動 ✅/❓ 圖釘＋進步對比 -->
+              <div id="annotatedDrawingBanner" class="hidden flex-1 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2 bg-white border-2 border-[#0a1428] rounded-xl px-3 py-2 shadow-[0_3px_0_#0a1428] flex-wrap">
                   <span class="text-xs font-black text-[#0a1428]">🖼️ 黎家盈批改標記（撳圖釘睇詳情）</span>
-                  <span id="annotatedScoreBadge" class="text-[11px] bg-[#0b3d91] text-white px-2.5 py-0.5 rounded-full font-black"></span>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span id="drawingProgressPill" class="hidden text-[11px] bg-emerald-100 border border-emerald-400 text-emerald-800 px-2.5 py-0.5 rounded-full font-black"></span>
+                    <span id="annotatedScoreBadge" class="text-[11px] bg-[#0b3d91] text-white px-2.5 py-0.5 rounded-full font-black"></span>
+                  </div>
                 </div>
-                <div onclick="openLatestAnnotatedDrawing()" class="relative flex-1 min-h-[190px] bg-white border-[2.5px] border-[#0a1428] rounded-2xl overflow-hidden flex items-center justify-center cursor-pointer shadow-inner">
-                  <img id="annotatedMiniImg" src="" alt="已批改設計圖" class="max-h-64 w-auto object-contain" />
+                <div onclick="openLatestAnnotatedDrawing()" class="relative flex-1 min-h-[180px] bg-white border-[2.5px] border-[#0a1428] rounded-2xl overflow-hidden flex items-center justify-center cursor-pointer shadow-inner">
+                  <img id="annotatedMiniImg" src="" alt="已批改設計圖" class="max-h-60 w-auto object-contain" />
                   <div id="annotatedMiniPins" class="absolute inset-0 pointer-events-none"></div>
                 </div>
               </div>
@@ -1043,15 +1069,15 @@
         <!-- 底部明亮物理開關指令台（快速提問＋輸入列） -->
         <div class="bg-[#e2eaf5] border-t-[3px] border-[#0a1428] p-2.5 sm:p-3 space-y-2 shrink-0">
 
-          <!-- 待傳送設計圖預覽 + 上傳前 4 項自檢提示 -->
+          <!-- 待傳送設計圖預覽 + 旋轉 90° 掣 + 上傳前 4 項自檢提示 -->
           <div id="photoPreviewBar" class="hidden bg-white border-2 border-[#0a1428] rounded-2xl p-2.5 shadow-[0_3px_0_#0a1428]">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div class="flex items-start gap-3">
                 <div class="relative shrink-0 cursor-pointer" onclick="openLightbox('待發送的水火箭設計圖預覽', document.getElementById('photoPreviewImg').src)">
-                  <img id="photoPreviewImg" src="" alt="設計圖預覽" class="h-14 w-18 object-cover rounded-xl border-2 border-[#0a1428] bg-white" />
+                  <img id="photoPreviewImg" src="" alt="設計圖預覽" class="h-16 w-20 object-contain rounded-xl border-2 border-[#0a1428] bg-slate-50" />
                 </div>
                 <div class="text-xs space-y-0.5 text-[#0a1428]">
-                  <p class="font-black text-[#0b3d91]">📸 已附上設計圖（發送前快速自檢 4 項標準）：</p>
+                  <p class="font-black text-[#0b3d91]">📸 已附上設計圖（如果影歪咗可以撳右邊「旋轉 90°」）：</p>
                   <div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] font-bold text-slate-600">
                     <span>① 形狀結構</span>
                     <span>② 物料名稱</span>
@@ -1060,9 +1086,15 @@
                   </div>
                 </div>
               </div>
-              <button type="button" onclick="clearPendingPhoto()" class="btn-comic self-end sm:self-center shrink-0 text-xs bg-rose-100 hover:bg-rose-200 text-rose-800 px-3 py-1 rounded-xl font-black">
-                ✕ 移除相片
-              </button>
+              <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                <button type="button" onclick="rotatePendingPhoto()" title="順時針旋轉相片 90 度"
+                  class="btn-comic text-xs bg-sky-100 hover:bg-sky-200 text-[#0b3d91] px-3 py-1.5 rounded-xl font-black">
+                  🔄 旋轉 90°
+                </button>
+                <button type="button" onclick="clearPendingPhoto()" class="btn-comic text-xs bg-rose-100 hover:bg-rose-200 text-rose-800 px-3 py-1.5 rounded-xl font-black">
+                  ✕ 移除
+                </button>
+              </div>
             </div>
           </div>
 
@@ -1093,7 +1125,7 @@
           <input id="chatCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleChatPhotoSelected(event)" />
           <input id="chatGalleryInput" type="file" accept="image/*" class="hidden" onchange="handleChatPhotoSelected(event)" />
 
-          <!-- 明亮實體輸入控制列 -->
+          <!-- 明亮實體輸入控制列（大粒明顯「講廣東話」語音掣） -->
           <div class="capsule-dock rounded-2xl p-1.5 flex items-end gap-1.5 sm:gap-2">
             <button id="cameraBtn" type="button" onclick="document.getElementById('chatCameraInput').click()" title="立即拍攝設計圖"
               class="btn-comic shrink-0 bg-sky-100 hover:bg-sky-200 disabled:opacity-50 text-[#0a1428] rounded-xl px-2.5 sm:px-3 py-2 flex flex-col items-center justify-center">
@@ -1107,14 +1139,15 @@
               <span class="text-[10px] font-black mt-0.5">相簿</span>
             </button>
 
-            <button id="micBtn" type="button" onclick="toggleSpeech()" title="廣東話語音輸入"
-              class="btn-comic shrink-0 bg-amber-100 hover:bg-amber-200 disabled:opacity-50 text-[#0a1428] rounded-xl px-2.5 sm:px-3 py-2 flex flex-col items-center justify-center">
-              <span class="text-base leading-none">🎤</span>
-              <span id="micLabel" class="text-[10px] font-black mt-0.5">語音</span>
+            <!-- 大粒顯眼廣東話語音輸入掣（照顧打字慢小五同學） -->
+            <button id="micBtn" type="button" onclick="toggleSpeech()" title="撳一下直接講廣東話發問"
+              class="btn-comic shrink-0 bg-[#fde047] hover:bg-amber-300 disabled:opacity-50 text-[#0a1428] rounded-xl px-3 sm:px-4 py-2.5 flex items-center gap-1.5">
+              <span class="text-lg leading-none">🎤</span>
+              <span id="micLabel" class="text-xs sm:text-sm font-black whitespace-nowrap">講廣東話</span>
             </button>
 
             <textarea id="userInput" rows="2"
-              placeholder="同黎家盈講嘢、問改良方法，或者影相上傳你張設計圖..."
+              placeholder="唔想打字？直接撳左邊黃色「🎤 講廣東話」發問啦！"
               oninput="autoResizeTextarea(this)"
               class="flex-1 bg-transparent text-[#0a1428] placeholder-slate-400 px-2.5 py-1.5 text-sm sm:text-base font-bold focus:outline-none resize-none max-h-32 space-scroll"
               onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendMessage();}"></textarea>
@@ -2282,6 +2315,7 @@
       toggleHistoryDrawer(false);
       clearPendingPhoto();
       resetLatestStudentBar();
+      resetMissionAndProgress();
       document.getElementById("templateHintBar").classList.add("hidden");
 
       document.getElementById("studentBadge").textContent = `${currentClass} 班 ${currentStudentId} 號`;
@@ -3182,6 +3216,92 @@
       bar.classList.remove("hidden");
     }
 
+    // 🏅 太空工程師 3 星任務徽章與設計圖進步追蹤狀態
+    let missionState = { uploadedDrawing: false, perfectDrawing: false, askedImprovement: false };
+    let previousDrawingOkCount = null;
+    let drawingUploadCount = 0;
+
+    function resetMissionAndProgress() {
+      missionState = { uploadedDrawing: false, perfectDrawing: false, askedImprovement: false };
+      previousDrawingOkCount = null;
+      drawingUploadCount = 0;
+      const pill = document.getElementById("drawingProgressPill");
+      if (pill) pill.classList.add("hidden");
+      updateMissionBadgesUI(false);
+    }
+
+    function updateMissionBadgesUI(celebrateNewStar = false) {
+      const steps = [
+        { id: "missionStep1", done: missionState.uploadedDrawing, label: "上傳設計圖" },
+        { id: "missionStep2", done: missionState.perfectDrawing, label: "4/4 全 ✅" },
+        { id: "missionStep3", done: missionState.askedImprovement, label: "試飛改良" }
+      ];
+      let stars = 0;
+      steps.forEach(s => {
+        if (s.done) stars++;
+        const el = document.getElementById(s.id);
+        if (!el) return;
+        if (s.done) {
+          el.textContent = `⭐ ${s.label}`;
+          el.className = "rounded-lg border-2 border-[#0a1428] bg-[#fde047] text-[#0a1428] px-1.5 py-1 shadow-[0_2px_0_#0a1428] transition";
+        } else {
+          el.textContent = `☆ ${s.label}`;
+          el.className = "rounded-lg border border-slate-300 bg-slate-100 text-slate-500 px-1.5 py-1 transition";
+        }
+      });
+
+      const rankEl = document.getElementById("engineerRankBadge");
+      const countEl = document.getElementById("engineerStarCount");
+      if (countEl) countEl.textContent = `★ ${stars} / 3 任務`;
+      if (rankEl) {
+        if (stars >= 3) {
+          rankEl.textContent = "🥇 天宮小太空人";
+          rankEl.className = "text-xs font-black text-white bg-[#fc3d21] border-2 border-[#0a1428] px-2.5 py-0.5 rounded-full";
+        } else if (stars === 2) {
+          rankEl.textContent = "🥈 火箭設計師";
+          rankEl.className = "text-xs font-black text-white bg-[#0b3d91] border-2 border-[#0a1428] px-2.5 py-0.5 rounded-full";
+        } else {
+          rankEl.textContent = "🥉 見習工程師";
+          rankEl.className = "text-xs font-black text-[#0b3d91] bg-sky-100 border border-sky-300 px-2.5 py-0.5 rounded-full";
+        }
+      }
+      if (celebrateNewStar && stars >= 2) {
+        launchSpaceConfetti(document.getElementById("missionBadgeStrip"), 16);
+      }
+    }
+
+    function rotateBase64Image90(dataUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.height;
+          canvas.height = img.width;
+          const ctx = canvas.getContext("2d");
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate(Math.PI / 2);
+          ctx.drawImage(img, -img.width / 2, -img.height / 2);
+          resolve(canvas.toDataURL("image/jpeg", 0.85));
+        };
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+    }
+
+    async function rotatePendingPhoto() {
+      if (!pendingVisionBase64) return;
+      try {
+        pendingVisionBase64 = await rotateBase64Image90(pendingVisionBase64);
+        if (pendingThumbBase64) {
+          pendingThumbBase64 = await rotateBase64Image90(pendingThumbBase64);
+        }
+        const previewImg = document.getElementById("photoPreviewImg");
+        if (previewImg) previewImg.src = pendingVisionBase64;
+      } catch (e) {
+        alert("旋轉相片時發生錯誤，請再試一次。");
+      }
+    }
+
     function toggleSettingsPopover() {
       const pop = document.getElementById("settingsPopover");
       if (pop) pop.classList.toggle("hidden");
@@ -3203,6 +3323,7 @@
       const miniImg = document.getElementById("annotatedMiniImg");
       const miniPins = document.getElementById("annotatedMiniPins");
       const scoreBadge = document.getElementById("annotatedScoreBadge");
+      const progressPill = document.getElementById("drawingProgressPill");
       if (!banner || !miniImg || !miniPins) return;
 
       if (!imgSrc || !Array.isArray(annotations) || annotations.length === 0) {
@@ -3229,6 +3350,36 @@
         pin.style.top = `${ann.y}%`;
         miniPins.appendChild(pin);
       });
+
+      // 上次 vs 今次設計圖進步對比
+      drawingUploadCount++;
+      if (progressPill) {
+        if (previousDrawingOkCount !== null) {
+          if (okCount > previousDrawingOkCount) {
+            progressPill.textContent = `📈 進步咗！${previousDrawingOkCount}/${annotations.length} ➔ ${okCount}/${annotations.length} 🎉`;
+            progressPill.className = "text-[11px] bg-emerald-100 border border-emerald-400 text-emerald-800 px-2.5 py-0.5 rounded-full font-black";
+          } else if (okCount === annotations.length) {
+            progressPill.textContent = `🏆 第 ${drawingUploadCount} 次：繼續保持滿分！`;
+            progressPill.className = "text-[11px] bg-amber-100 border border-amber-400 text-amber-900 px-2.5 py-0.5 rounded-full font-black";
+          } else {
+            progressPill.textContent = `🔄 第 ${drawingUploadCount} 次修改（上次 ${previousDrawingOkCount}/${annotations.length}）`;
+            progressPill.className = "text-[11px] bg-sky-100 border border-sky-300 text-[#0b3d91] px-2.5 py-0.5 rounded-full font-black";
+          }
+          progressPill.classList.remove("hidden");
+        } else {
+          progressPill.classList.add("hidden");
+        }
+      }
+      previousDrawingOkCount = okCount;
+
+      // 更新 3 星任務徽章
+      const hadStar1 = missionState.uploadedDrawing;
+      const hadStar2 = missionState.perfectDrawing;
+      missionState.uploadedDrawing = true;
+      if (okCount === annotations.length && annotations.length > 0) {
+        missionState.perfectDrawing = true;
+      }
+      updateMissionBadgesUI((!hadStar1 && missionState.uploadedDrawing) || (!hadStar2 && missionState.perfectDrawing));
 
       if (scoreBadge) {
         scoreBadge.textContent = `已做到 ${okCount} / ${annotations.length} 項`;
@@ -3396,6 +3547,11 @@
         }
 
         appendAstronautBubble(data.reply, false, hasPhoto ? visionImg : "", annotations);
+
+        if (!missionState.askedImprovement && /(改良|試飛|發射|載水量|角度|飛得更遠|偏斜|墜下)/i.test(text)) {
+          missionState.askedImprovement = true;
+          updateMissionBadgesUI(true);
+        }
 
         const replyMood = detectLaiReplyMood(data.reply, annotations);
         if (replyMood === "good") {
